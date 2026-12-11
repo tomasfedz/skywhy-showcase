@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <!-- KaTeX: compone la matemática (LaTeX) de la página de distancias.
@@ -38,6 +38,10 @@
         --earth: #2f7fc4;
         --night: rgba(5, 14, 34, 0.42);
         --radius: 16px;
+        /* Tipografía única de la página: Onest (Google Fonts) para
+           títulos, texto, etiquetas y números; si no carga, cae a la
+           fuente del sistema. La matemática de KaTeX conserva la suya. */
+        --font: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         color-scheme: light;
       }
       @media (prefers-color-scheme: dark) {
@@ -95,13 +99,25 @@
         background: linear-gradient(180deg, var(--bg-grad-1) 0%, var(--bg) 340px, var(--bg) 100%);
         background-attachment: fixed;
         color: var(--text);
-        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: var(--font);
         line-height: 1.5;
       }
-      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .mono { font-family: var(--font); font-variant-numeric: tabular-nums; }
       .font-display, h1, h2, h3,
       .metric-value, .stat-value, .planet-dist, .counter-value, .hoy-date {
-        font-family: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+        font-family: var(--font);
+        font-variant-numeric: tabular-nums;
+      }
+      /* Cifras tabulares donde los números tienen que alinearse o no
+         saltar al actualizarse: temperaturas, pronóstico por hora y por
+         día, métricas y distancias. Onest trae la función tnum; en el
+         texto corrido quedan las cifras proporcionales de siempre. */
+      .hero-temp .big, .simple-hero-temp, .hero-meta, .hero-side, .place-sub,
+      .hour-chip .h-time, .hour-chip .h-temp, .hour-chip .h-pop,
+      .day-date, .day-cond, .day-temps, .metric-sub, .hoy-dist,
+      .chip .chip-date, .search-item-elev, .planet-sun-dist, .planet-sub,
+      .stat-sub, .fact-row .f-value, .updated-row .upd {
+        font-variant-numeric: tabular-nums;
       }
       main {
         max-width: 880px;
@@ -260,7 +276,7 @@
         flex-wrap: wrap;
       }
       .hero-temp .big {
-        font-family: "Space Grotesk", sans-serif;
+        font-family: var(--font);
         font-size: clamp(64px, 17vw, 76px);
         font-weight: 600;
         letter-spacing: -0.02em;
@@ -367,7 +383,7 @@
       }
       .hour-chip .h-time { font-size: 0.78rem; font-weight: 500; color: var(--dim); }
       .hour-chip .h-icon { font-size: 1.05rem; margin-top: 6px; line-height: 1.2; }
-      .hour-chip .h-temp { font-family: "Space Grotesk", sans-serif; font-size: 1rem; font-weight: 600; margin-top: 4px; }
+      .hour-chip .h-temp { font-family: var(--font); font-size: 1rem; font-weight: 600; margin-top: 4px; }
       .hour-chip .h-pop { font-size: 0.78rem; color: var(--frost); margin-top: 4px; }
       /* La banda gris de "Próximas 24 horas" — causa raíz (igual que en el
          prototipo): la tira scrollea (overflow-x) y recorta las sombras de
@@ -396,7 +412,7 @@
       .day-date { color: var(--dim); font-size: 0.8rem; display: block; }
       .day-icon { width: 28px; text-align: center; font-size: 1.15rem; flex-shrink: 0; }
       .day-cond { flex: 1; min-width: 0; color: var(--dim); font-size: 0.92rem; }
-      .day-temps { font-family: "Space Grotesk", sans-serif; font-size: 0.92rem; white-space: nowrap; flex-shrink: 0; }
+      .day-temps { font-family: var(--font); font-size: 0.92rem; white-space: nowrap; flex-shrink: 0; }
       .day-temps .day-hi { font-weight: 600; }
       .day-temps .day-lo { color: var(--dim); }
       @media (max-width: 420px) {
@@ -593,10 +609,10 @@
       .planet-card-head h3 { font-size: 1.02rem; font-weight: 700; }
       .planet-sun-dist { margin-left: auto; color: var(--dim); font-size: 0.8rem; white-space: nowrap; }
       .planet-dist {
-        font-family: "IBM Plex Mono", monospace;
+        font-family: var(--font);
         font-size: 1.55rem; font-weight: 600; margin-top: 8px;
       }
-      .planet-dist small { font-size: 0.95rem; font-weight: 500; color: var(--dim); font-family: "IBM Plex Sans", sans-serif; }
+      .planet-dist small { font-size: 0.95rem; font-weight: 500; color: var(--dim); font-family: var(--font); }
       .planet-sub { color: var(--dim); font-size: 0.9rem; margin-top: 3px; }
       .planet-cta { color: var(--accent); font-weight: 600; font-size: 0.92rem; margin-top: 8px; }
       .note-small { color: var(--dim); font-size: 0.82rem; margin-top: 12px; }
@@ -622,7 +638,7 @@
         padding: 14px 16px;
       }
       .stat-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
-      .stat-value { font-family: "IBM Plex Mono", monospace; font-size: 1.3rem; font-weight: 600; margin-top: 4px; }
+      .stat-value { font-family: var(--font); font-size: 1.3rem; font-weight: 600; margin-top: 4px; }
       .stat-sub { color: var(--dim); font-size: 0.88rem; margin-top: 3px; }
       .counter-card {
         background: var(--accent-soft);
@@ -632,11 +648,11 @@
         margin-top: 14px;
       }
       .counter-value {
-        font-family: "IBM Plex Mono", monospace;
+        font-family: var(--font);
         font-size: clamp(2rem, 9vw, 2.7rem); font-weight: 600; margin-top: 4px;
         font-variant-numeric: tabular-nums;
       }
-      .counter-value small { font-size: 1.1rem; font-weight: 500; color: var(--dim); font-family: "IBM Plex Sans", sans-serif; }
+      .counter-value small { font-size: 1.1rem; font-weight: 500; color: var(--dim); font-family: var(--font); }
       /* planet detail */
       .detail-head { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
       .detail-dot { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
@@ -1075,7 +1091,7 @@
 
       /* ---------- modo Simple: héroe gigante estilo Samsung ---------- */
       .simple-hero-temp {
-        font-family: "Space Grotesk", sans-serif;
+        font-family: var(--font);
         font-size: 104px; font-weight: 500; line-height: 1; letter-spacing: -0.02em;
         margin-top: 28px;
       }
