@@ -858,19 +858,42 @@
          en el horizonte al amanecer/atardecer y estrellas que titilan en
          las noches despejadas. Sin glow de color en las tarjetas: el
          premium sale del vidrio, la sombra neutra y el brillo superior. */
+      /* El centro de esta capa ES el centro del disco solar de la foto
+         de fondo, no un rincón fijo de la ventana: la foto va con
+         object-fit: cover y object-position: center 30%, así que al
+         cambiar la proporción de la ventana el recorte corre el disco
+         (en ventanas más altas que la foto de 3:2, hacia la derecha,
+         hasta salirse del cuadro en el teléfono). Antes la capa estaba
+         anclada con top/right fijos y los rayos convergían a la
+         izquierda del sol. Ahora left/top reproducen la cuenta del
+         cover — foto escalada a max(100vw, 150vh) × max(66,667vw,
+         100vh), corrida (100vw − ancho)/2 en x y (100vh − alto)·0,3
+         en y — y suman la posición del disco dentro de la foto
+         (despejado: 82,7% × 17%; parcialmente nublado: el sol tras
+         las nubes, 75% × 60%), así los rayos nacen del propio sol en
+         cualquier tamaño de ventana. */
       .weather-sun {
-        position: absolute; top: -16vmax; right: -12vmax;
+        --photo-w: max(100vw, 150vh);
+        --photo-h: max(66.667vw, 100vh);
+        --sun-cx: 0.827;
+        --sun-cy: 0.17;
+        position: absolute;
+        left: calc((100vw - var(--photo-w)) / 2 + var(--photo-w) * var(--sun-cx));
+        top: calc((100vh - var(--photo-h)) * 0.3 + var(--photo-h) * var(--sun-cy));
         width: 58vmax; height: 58vmax;
+        transform: translate(-50%, -50%);
       }
+      .weather-bg[data-kind="partly"] .weather-sun { --sun-cx: 0.75; --sun-cy: 0.6; }
       .weather-sun-core {
         position: absolute; inset: 0;
-        background: radial-gradient(circle, rgba(255, 238, 180, 0.6) 0%, rgba(255, 216, 130, 0.25) 30%, transparent 62%);
+        background: radial-gradient(circle at 50% 50%, rgba(255, 238, 180, 0.6) 0%, rgba(255, 216, 130, 0.25) 30%, transparent 62%);
       }
       .weather-sun-rays {
         position: absolute; inset: -6%; border-radius: 50%;
-        background: repeating-conic-gradient(from 0deg, rgba(255, 228, 160, 0.12) 0deg 5deg, transparent 5deg 16deg);
-        -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 66%);
-        mask-image: radial-gradient(circle, #000 0%, transparent 66%);
+        background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 228, 160, 0.12) 0deg 5deg, transparent 5deg 16deg);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 66%);
+        mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 66%);
+        transform-origin: 50% 50%;
         animation: weather-sun-spin 110s linear infinite;
         will-change: transform;
       }
@@ -2244,7 +2267,7 @@
               "El contraste clásico: un día de 30°F con 100% de humedad suena empapado, pero ese aire frío y saturado contiene menos humedad real que un día de 80°F con apenas 50% de humedad. El punto de rocío lo revela al instante: unos 30°F en el primer caso contra unos 60°F en el segundo.",
               "Escala de confort: un punto de rocío por debajo de 55°F se siente seco y agradable, entre 55 y 65°F empieza a sentirse pegajoso, y por encima de 65°F es opresivo — eso es humedad de verano en serio, algo que Rexburg casi nunca tiene."
             ],
-            today: hoyPrefix() + "el punto de rocío en " + PLACE.name + " " + eraEs() + " " + fmtFull(c.dewF) + " — bien dentro de la zona \"" + dewComfort(c.dewF) + "\". Con la temperatura en " + fmtFull(c.tempF) + " y una humedad del " + Math.round(c.humidity) + "%, la humedad total " + eraEs() + " " + (c.dewF < 55 ? "poca" : c.dewF <= 65 ? "moderada" : "alta") + (!LIVE ? ": aire seco de desierto alto, como casi siempre acá." : ".")
+            today: hoyPrefix() + "el punto de rocío en " + escHtml(PLACE.name) + " " + eraEs() + " " + fmtFull(c.dewF) + " — bien dentro de la zona \"" + dewComfort(c.dewF) + "\". Con la temperatura en " + fmtFull(c.tempF) + " y una humedad del " + Math.round(c.humidity) + "%, la humedad total " + eraEs() + " " + (c.dewF < 55 ? "poca" : c.dewF <= 65 ? "moderada" : "alta") + (!LIVE ? ": aire seco de desierto alto, como casi siempre acá." : ".")
           };
           case "humidity": return {
             title: "Humedad relativa *",
@@ -2254,7 +2277,7 @@
               "También es la razón por la que el aire interior se siente tan seco en un invierno frío: el aire gélido de afuera, con humedad alta, se calienta a temperatura ambiente, su capacidad se dispara, y esa misma humedad pasa a ser un porcentaje diminuto — hola, descargas de estática y labios partidos.",
               "Para la historia verdadera de la humedad, mirá el punto de rocío de al lado. La humedad te dice qué tan cerca está el aire de saturarse ahora; el punto de rocío te dice cuánta agua hay en serio."
             ],
-            today: hoyPrefix() + "la humedad de " + PLACE.name + " " + eraEs() + " " + Math.round(c.humidity) + "% con " + fmtFull(c.tempF) + ". Combinada con un punto de rocío de " + fmtFull(c.dewF) + ", el panorama completo es este: " + (c.humidity >= 70 ? "el aire " + estabaEsta() + " bastante cerca de la saturación" : "el aire " + estabaEsta() + " lejos de la saturación") + ", y la humedad total " + eraEs() + " " + (c.dewF < 55 ? "baja" : c.dewF <= 65 ? "moderada" : "alta") + (!LIVE ? " — el clásico aire seco de desierto alto." : ".")
+            today: hoyPrefix() + "la humedad de " + escHtml(PLACE.name) + " " + eraEs() + " " + Math.round(c.humidity) + "% con " + fmtFull(c.tempF) + ". Combinada con un punto de rocío de " + fmtFull(c.dewF) + ", el panorama completo es este: " + (c.humidity >= 70 ? "el aire " + estabaEsta() + " bastante cerca de la saturación" : "el aire " + estabaEsta() + " lejos de la saturación") + ", y la humedad total " + eraEs() + " " + (c.dewF < 55 ? "baja" : c.dewF <= 65 ? "moderada" : "alta") + (!LIVE ? " — el clásico aire seco de desierto alto." : ".")
           };
           case "feels": return {
             title: "Sensación térmica *",
@@ -2264,20 +2287,20 @@
               "La fórmula oficial del viento helado solo se activa con 50°F o menos y viento de más de 3 mph, y el índice de calor solo importa por encima de unos 80°F. En el medio, la sensación térmica es simplemente la temperatura.",
               "Es el número que importa para abrigar a los chicos para una caminata matutina o para saber si la piel expuesta corre riesgo en una ola de frío de enero — los tiempos de congelamiento se calculan con el viento, no con la temperatura."
             ],
-            today: hoyPrefix() + (LIVE ? "se sienten " : "se sentían ") + fmtFull(c.feelsF) + " contra " + fmtFull(c.tempF) + " reales en " + PLACE.name + ". " + (c.feelsF < c.tempF ? "Esa diferencia de " + Math.abs(Math.round(conv(c.tempF) - conv(c.feelsF))) + "° es el efecto del viento: incluso una brisa liviana de " + fmtWind(c.windMph) + " te roba calor en un día frío y ventoso." : c.feelsF > c.tempF ? "Esa diferencia de " + Math.abs(Math.round(conv(c.tempF) - conv(c.feelsF))) + "° es el efecto de la humedad y el sol: el cuerpo enfría peor y se siente más calor que el que marca el termómetro." : "Sin diferencia: sin viento fuerte ni humedad extrema, la sensación térmica coincide con la temperatura real.")
+            today: hoyPrefix() + (LIVE ? "se sienten " : "se sentían ") + fmtFull(c.feelsF) + " contra " + fmtFull(c.tempF) + " reales en " + escHtml(PLACE.name) + ". " + (c.feelsF < c.tempF ? "Esa diferencia de " + Math.abs(Math.round(conv(c.tempF) - conv(c.feelsF))) + "° es el efecto del viento: incluso una brisa liviana de " + fmtWind(c.windMph) + " te roba calor en un día frío y ventoso." : c.feelsF > c.tempF ? "Esa diferencia de " + Math.abs(Math.round(conv(c.tempF) - conv(c.feelsF))) + "° es el efecto de la humedad y el sol: el cuerpo enfría peor y se siente más calor que el que marca el termómetro." : "Sin diferencia: sin viento fuerte ni humedad extrema, la sensación térmica coincide con la temperatura real.")
           };
           case "pressure": return {
             title: LIVE ? "Presión — el toque de la altura *" : "Presión — el toque Rexburg *",
             body: [
               "El aire pesa, y la presión barométrica es cuánto pesa la columna de aire que tenés encima. Los sistemas de tormenta son zonas de presión relativamente baja; el tiempo calmo y despejado viene con presión alta. Un barómetro en baja suele anunciar que se acerca un frente, y una presión en suba normalmente significa que el cielo se despeja.",
-              "Acá viene el toque de la altura: la presión real medida a nivel del suelo en " + PLACE.name + " es de unos " + Math.round(c.surfacePressure) + " hPa, porque " + PLACE.name + " está a " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies (" + fmtGrouped(PLACE.elevationM) + " m) de elevación — simplemente hay menos aire encima. La presión a nivel del mar para esa misma masa de aire da unos " + fmtGrouped(c.pressureMsl) + " hPa.",
+              "Acá viene el toque de la altura: la presión real medida a nivel del suelo en " + escHtml(PLACE.name) + " es de unos " + Math.round(c.surfacePressure) + " hPa, porque " + escHtml(PLACE.name) + " está a " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies (" + fmtGrouped(PLACE.elevationM) + " m) de elevación — simplemente hay menos aire encima. La presión a nivel del mar para esa misma masa de aire da unos " + fmtGrouped(c.pressureMsl) + " hPa.",
               "Las apps del clima reportan el valor ajustado a nivel del mar para que todas las ciudades se puedan comparar en la misma escala y los meteorólogos puedan dibujar los sistemas de alta y baja presión que se ven en los mapas. Sin ese ajuste, el mapa sería simplemente un dibujo de la elevación.",
               PLACE.elevationM >= 150
                 ? "Efectos secundarios divertidos de vivir a " + Math.round(c.surfacePressure) + " hPa: el agua hierve a unos " + Math.round((100 - PLACE.elevationM / 285) * 9 / 5 + 32) + "°F en vez de 212°F (cambian los tiempos de la pasta y de las conservas), y los visitantes que vienen del nivel del mar sienten la altura por un día o dos."
                 : "A esta elevación baja, la presión de estación casi coincide con la ajustada a nivel del mar y el agua hierve a los 212°F de siempre: los efectos de la altura acá prácticamente no se notan.",
-              "¿Tu reloj marca otra cosa? Un reloj o barómetro mide la presión absoluta de estación, la presión real donde estás, mientras que esta tarjeta muestra como titular la presión ajustada a nivel del mar. En " + PLACE.name + ", a " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies (" + fmtGrouped(PLACE.elevationM) + " m), la presión de estación es unos " + Math.round(c.pressureMsl - c.surfacePressure) + " hPa menor que la de nivel del mar, porque hay menos columna de aire encima — baja más o menos 11,5 hPa cada 100 m. Por eso un reloj que marca cerca de los " + Math.round(c.surfacePressure) + " hPa coincide con la presión de estación de la app, y no con los " + fmtGrouped(c.pressureMsl) + " hPa a nivel del mar; una diferencia de 1 hPa entre el reloj y la app es ruido del sensor y redondeo, no un error."
+              "¿Tu reloj marca otra cosa? Un reloj o barómetro mide la presión absoluta de estación, la presión real donde estás, mientras que esta tarjeta muestra como titular la presión ajustada a nivel del mar. En " + escHtml(PLACE.name) + ", a " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies (" + fmtGrouped(PLACE.elevationM) + " m), la presión de estación es unos " + Math.round(c.pressureMsl - c.surfacePressure) + " hPa menor que la de nivel del mar, porque hay menos columna de aire encima — baja más o menos 11,5 hPa cada 100 m. Por eso un reloj que marca cerca de los " + Math.round(c.surfacePressure) + " hPa coincide con la presión de estación de la app, y no con los " + fmtGrouped(c.pressureMsl) + " hPa a nivel del mar; una diferencia de 1 hPa entre el reloj y la app es ruido del sensor y redondeo, no un error."
             ],
-            today: hoyPrefix() + "la presión de estación en " + PLACE.name + " " + eraEs() + " " + Math.round(c.surfacePressure) + " hPa, ajustada a " + Math.round(c.pressureMsl) + " hPa a nivel del mar. Ese valor ajustado está " + (c.pressureMsl >= 1013 ? "un poco por encima del promedio (~1.013 hPa): más cerca de tiempo estable que de tormenta" : "por debajo del promedio (~1.013 hPa): señal de aire más inestable de lo normal") + "."
+            today: hoyPrefix() + "la presión de estación en " + escHtml(PLACE.name) + " " + eraEs() + " " + Math.round(c.surfacePressure) + " hPa, ajustada a " + Math.round(c.pressureMsl) + " hPa a nivel del mar. Ese valor ajustado está " + (c.pressureMsl >= 1013 ? "un poco por encima del promedio (~1.013 hPa): más cerca de tiempo estable que de tormenta" : "por debajo del promedio (~1.013 hPa): señal de aire más inestable de lo normal") + "."
           };
           case "wind": return {
             title: "Viento y ráfagas *",
@@ -2294,10 +2317,10 @@
             body: [
               "El índice UV es una escala (de 0 a 11+) que mide qué tan fuerte es la radiación ultravioleta del sol en su pico de mediodía. Predice el riesgo de quemaduras, no el brillo: un día fresco y ventoso puede tener un índice UV alto igual.",
               "La escala: 0–2 bajo (riesgo mínimo), 3–5 moderado (buscá sombra al mediodía, el protector solar es una buena idea), 6–7 alto, 8–10 muy alto y 11+ extremo. La piel clara puede quemarse en unos 25 minutos con un índice de 6.",
-              "La altura importa: el UV aumenta aproximadamente un 4–5% cada 1.000 pies de elevación porque hay menos atmósfera filtrándolo. A los " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies de " + PLACE.name + " recibís " + (elevFtOf(PLACE.elevationM) >= 500 ? "un ~" + Math.round(elevFtOf(PLACE.elevationM) / 1000 * 4.5) + "% más de UV que a nivel del mar bajo el mismo sol" : "casi el mismo UV que a nivel del mar bajo el mismo sol") + " — y el reflejo en la nieve puede casi duplicar tu exposición en invierno.",
+              "La altura importa: el UV aumenta aproximadamente un 4–5% cada 1.000 pies de elevación porque hay menos atmósfera filtrándolo. A los " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies de " + escHtml(PLACE.name) + " recibís " + (elevFtOf(PLACE.elevationM) >= 500 ? "un ~" + Math.round(elevFtOf(PLACE.elevationM) / 1000 * 4.5) + "% más de UV que a nivel del mar bajo el mismo sol" : "casi el mismo UV que a nivel del mar bajo el mismo sol") + " — y el reflejo en la nieve puede casi duplicar tu exposición en invierno.",
               "El valor diario que se muestra es el máximo del día, que suele alcanzarse dentro de la hora cercana al mediodía solar. El UV de la mañana y del atardecer es mucho más débil, por eso el mediodía es la ventana a cuidar."
             ],
-            today: hoyPrefix() + "el máximo UV de hoy en " + PLACE.name + " " + eraEs() + " " + d0.uv.toFixed(1).replace(".", ",") + " — rango " + uvBand(d0.uv) + ". " + (PLACE.elevationM >= 500 ? "La elevación de " + PLACE.name + " hace que el sol del mediodía merezca respeto en una caminata larga." : "Al mediodía el sol pega más fuerte: en una caminata larga, sombra y protector siguen siendo buena idea.") + (!LIVE ? " Incluso a mediados de noviembre — y cuando llegue la nieve, el reflejo va a sumar lo suyo." : "")
+            today: hoyPrefix() + "el máximo UV de hoy en " + escHtml(PLACE.name) + " " + eraEs() + " " + d0.uv.toFixed(1).replace(".", ",") + " — rango " + uvBand(d0.uv) + ". " + (PLACE.elevationM >= 500 ? "La elevación de " + escHtml(PLACE.name) + " hace que el sol del mediodía merezca respeto en una caminata larga." : "Al mediodía el sol pega más fuerte: en una caminata larga, sombra y protector siguen siendo buena idea.") + (!LIVE ? " Incluso a mediados de noviembre — y cuando llegue la nieve, el reflejo va a sumar lo suyo." : "")
           };
         }
         return null;
@@ -2354,7 +2377,7 @@
           { id: "dew", label: "Punto de rocío", value: fmtFull(c.dewF), sub: dewComfort(c.dewF) + " — el número verdadero de la humedad", aria: "Explicación del punto de rocío" },
           { id: "humidity", label: "Humedad", value: Math.round(c.humidity) + "%", sub: "relativa — depende de la temperatura", aria: "Explicación de la humedad relativa" },
           { id: "feels", label: "Sensación térmica", value: fmtFull(c.feelsF), sub: c.feelsF < c.tempF ? "el viento muerde esta noche" : "cerca de la temperatura real", aria: "Explicación de la sensación térmica" },
-          { id: "pressure", label: "Presión", value: Math.round(c.pressureMsl) + " hPa", sub: "ajust. a nivel del mar · " + Math.round(c.surfacePressure) + " hPa acá a " + fmtElevOf(PLACE), aria: "Explicación de la presión a la elevación de " + PLACE.name },
+          { id: "pressure", label: "Presión", value: Math.round(c.pressureMsl) + " hPa", sub: "ajust. a nivel del mar · " + Math.round(c.surfacePressure) + " hPa acá a " + fmtElevOf(PLACE), aria: "Explicación de la presión a la elevación de " + escHtml(PLACE.name) },
           { id: "wind", label: "Viento", value: fmtWind(c.windMph), sub: "desde el " + windDirLabel(c.windDir) + " · ráfagas " + fmtWind(c.gustsMph), aria: "Explicación del viento y las ráfagas" },
           { id: "uv", label: "Índice UV (máx)", value: d0.uv.toFixed(1).replace(".", ","), sub: "el pico de mediodía de hoy", aria: "Explicación del índice UV" }
         ];
@@ -2525,7 +2548,7 @@
         lastFocus = document.activeElement;
         document.getElementById("sheet-title").textContent = ex.title;
         document.getElementById("sheet-body").innerHTML = ex.body.map(function (p) { return "<p>" + p + "</p>"; }).join("");
-        document.getElementById("sheet-today").innerHTML = "<strong>" + (LIVE ? "Ahora en " : "Ese día en ") + PLACE.name + ":</strong> " + ex.today;
+        document.getElementById("sheet-today").innerHTML = "<strong>" + (LIVE ? "Ahora en " : "Ese día en ") + escHtml(PLACE.name) + ":</strong> " + ex.today;
         document.getElementById("sheet-backdrop").hidden = false;
         document.getElementById("sheet").hidden = false;
         document.getElementById("sheet-close").focus();
