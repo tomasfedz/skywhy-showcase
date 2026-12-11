@@ -1094,23 +1094,6 @@
       body.mode-skywhy .search-item:hover,
       body.mode-skywhy .search-item:focus-visible { background: var(--surface-alt-solid); }
 
-      /* ---------- niebla que se limpia con el dedo (SkyWhy) ---------- */
-      .fog-wipe {
-        position: fixed; inset: 0;
-        z-index: 39;
-        pointer-events: none;
-      }
-      .fog-hint {
-        position: fixed; left: 0; right: 0; bottom: 6rem; z-index: 39;
-        display: flex; justify-content: center; padding: 0 16px;
-        pointer-events: none;
-      }
-      .fog-hint p {
-        background: rgba(0,0,0,0.55); color: #fff;
-        border-radius: 999px; padding: 8px 16px;
-        font-size: 0.8rem; font-weight: 500; text-align: center;
-        -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-      }
 
       /* ---------- modo Simple: héroe gigante estilo Samsung ---------- */
       .simple-hero-temp {
@@ -1270,8 +1253,7 @@
           y atardecer — elegido según el código WMO y la salida/puesta del sol de hoy. La Luna se dibuja
           con su fase real, calculada con el ciclo sinódico de 29,53 días. La lluvia y la nieve caen en
           un canvas detrás del contenido. En modo SkyWhy el cielo cobra vida — las nubes se mueven con el
-          viento en vivo, el sol muestra sus rayos, las estrellas titilan — y cuando hay niebla, la
-          pantalla se empaña y se puede desempañar con el dedo. Las tarjetas quedan quietas, pero
+          viento en vivo, el sol muestra sus rayos, las estrellas titilan. Las tarjetas quedan quietas, pero
           responden al tacto: se hunden apenas al tocarlas y un brillo de luz sigue el dedo sobre el
           vidrio.
         </p>
@@ -1930,7 +1912,6 @@
         bg.innerHTML = html;
         document.body.insertBefore(bg, document.body.firstChild);
         startParticles(bg);
-        updateFog();
       }
       /* Swap the sky photo when moving between the weather view and the
          Sistema Solar views (which sit under a photo starfield); the
@@ -2038,168 +2019,6 @@
           WX.stopParticles = null;
         };
         rafId = requestAnimationFrame(frame);
-      }
-
-      /* ---------- SkyWhy: niebla que se limpia con el dedo ----------
-         Cuando hay niebla, el modo SkyWhy empaña la pantalla misma —
-         una capa de condensación lechosa se posa sobre todo y el
-         visitante la limpia con el dedo, como desempañar un vidrio (el
-         efecto del video que compartió Tomi). El canvas visible va por
-         encima del contenido con pointer-events: none, así que nunca
-         bloquea un toque ni un scroll; las pasadas se leen de los
-         eventos touch/pointer de window y se estampan en un canvas
-         máscara que el render compone con destination-out. Un timer
-         lento desvanece la máscara, así la niebla vuelve de a poco. */
-      var fogCleanup = null;
-      function stopFog() {
-        if (fogCleanup) { fogCleanup(); fogCleanup = null; }
-        var old = document.getElementById("fog-wipe");
-        if (old) old.parentNode.removeChild(old);
-        var hint = document.getElementById("fog-hint");
-        if (hint) hint.parentNode.removeChild(hint);
-      }
-      function startFog() {
-        stopFog();
-        var canvas = document.createElement("canvas");
-        canvas.className = "fog-wipe";
-        canvas.id = "fog-wipe";
-        canvas.setAttribute("aria-hidden", "true");
-        document.body.appendChild(canvas);
-        var hint = document.createElement("div");
-        hint.className = "fog-hint";
-        hint.id = "fog-hint";
-        hint.innerHTML = "<p>El vidrio está empañado — deslizá el dedo para desempañar</p>";
-        document.body.appendChild(hint);
-        var ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
-        var cw = Math.round(window.innerWidth * dpr);
-        var ch = Math.round(window.innerHeight * dpr);
-        var fog = document.createElement("canvas");
-        var mask = document.createElement("canvas");
-        var fctx = fog.getContext("2d");
-        var mctx = mask.getContext("2d");
-        if (!fctx || !mctx) return;
-        function buildFog() {
-          fog.width = cw; fog.height = ch;
-          var g = fctx.createLinearGradient(0, 0, 0, ch);
-          g.addColorStop(0, "rgba(233, 238, 247, 0.66)");
-          g.addColorStop(0.55, "rgba(222, 229, 242, 0.58)");
-          g.addColorStop(1, "rgba(209, 218, 235, 0.62)");
-          fctx.fillStyle = g;
-          fctx.fillRect(0, 0, cw, ch);
-          var i, x, y, r, a, rg;
-          for (i = 0; i < 700; i++) {
-            x = Math.random() * cw; y = Math.random() * ch;
-            r = (0.6 + Math.random() * 2.4) * dpr;
-            a = 0.05 + Math.random() * 0.13;
-            rg = fctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
-            rg.addColorStop(0, "rgba(255,255,255," + a.toFixed(3) + ")");
-            rg.addColorStop(1, "rgba(255,255,255,0)");
-            fctx.fillStyle = rg;
-            fctx.beginPath(); fctx.arc(x, y, r * 2.2, 0, Math.PI * 2); fctx.fill();
-          }
-          for (i = 0; i < 26; i++) {
-            x = Math.random() * cw; y = Math.random() * ch;
-            r = (30 + Math.random() * 90) * dpr;
-            rg = fctx.createRadialGradient(x, y, 0, x, y, r);
-            rg.addColorStop(0, "rgba(255,255,255,0.10)");
-            rg.addColorStop(1, "rgba(255,255,255,0)");
-            fctx.fillStyle = rg;
-            fctx.beginPath(); fctx.arc(x, y, r, 0, Math.PI * 2); fctx.fill();
-          }
-        }
-        function render() {
-          ctx.clearRect(0, 0, cw, ch);
-          ctx.globalCompositeOperation = "source-over";
-          ctx.drawImage(fog, 0, 0);
-          ctx.globalCompositeOperation = "destination-out";
-          ctx.drawImage(mask, 0, 0);
-          ctx.globalCompositeOperation = "source-over";
-        }
-        function resize() {
-          cw = Math.round(window.innerWidth * dpr);
-          ch = Math.round(window.innerHeight * dpr);
-          canvas.width = cw; canvas.height = ch;
-          canvas.style.width = window.innerWidth + "px";
-          canvas.style.height = window.innerHeight + "px";
-          mask.width = cw; mask.height = ch;
-          buildFog(); render();
-        }
-        resize();
-        window.addEventListener("resize", resize);
-        var raf = 0;
-        function scheduleRender() {
-          if (raf) return;
-          raf = requestAnimationFrame(function () { raf = 0; render(); });
-        }
-        var wipedOnce = false;
-        var lastPt = null;
-        function stamp(x, y) {
-          var r = 52 * dpr;
-          var g = mctx.createRadialGradient(x, y, 0, x, y, r);
-          g.addColorStop(0, "rgba(255,255,255,0.85)");
-          g.addColorStop(0.7, "rgba(255,255,255,0.45)");
-          g.addColorStop(1, "rgba(255,255,255,0)");
-          mctx.fillStyle = g;
-          mctx.beginPath(); mctx.arc(x, y, r, 0, Math.PI * 2); mctx.fill();
-        }
-        function wipeAt(clientX, clientY) {
-          var x = clientX * dpr, y = clientY * dpr;
-          if (lastPt) {
-            var dx = x - lastPt.x, dy = y - lastPt.y;
-            var steps = Math.max(1, Math.floor(Math.hypot(dx, dy) / (9 * dpr)));
-            for (var st = 1; st <= steps; st++) stamp(lastPt.x + (dx * st) / steps, lastPt.y + (dy * st) / steps);
-          } else stamp(x, y);
-          lastPt = { x: x, y: y };
-          if (!wipedOnce) {
-            wipedOnce = true;
-            var h = document.getElementById("fog-hint");
-            if (h) h.parentNode.removeChild(h);
-          }
-          scheduleRender();
-        }
-        function endStroke() { lastPt = null; }
-        function onPointerDown(e) { if (e.pointerType === "touch") return; endStroke(); wipeAt(e.clientX, e.clientY); }
-        function onPointerMove(e) { if (e.pointerType === "touch") return; if (e.buttons > 0) wipeAt(e.clientX, e.clientY); }
-        function onTouchStart(e) { var t = e.touches[0]; if (!t) return; endStroke(); wipeAt(t.clientX, t.clientY); }
-        function onTouchMove(e) { var t = e.touches[0]; if (!t) return; wipeAt(t.clientX, t.clientY); }
-        window.addEventListener("pointerdown", onPointerDown, { passive: true });
-        window.addEventListener("pointermove", onPointerMove, { passive: true });
-        window.addEventListener("pointerup", endStroke);
-        window.addEventListener("pointercancel", endStroke);
-        window.addEventListener("touchstart", onTouchStart, { passive: true });
-        window.addEventListener("touchmove", onTouchMove, { passive: true });
-        window.addEventListener("touchend", endStroke);
-        window.addEventListener("touchcancel", endStroke);
-        /* La niebla vuelve: la máscara se desvanece un poco cada 700 ms
-           (vida media de ~10 s) y el parche limpio se empaña de nuevo. */
-        var refog = window.setInterval(function () {
-          mctx.globalCompositeOperation = "destination-out";
-          mctx.fillStyle = "rgba(0,0,0,0.045)";
-          mctx.fillRect(0, 0, cw, ch);
-          mctx.globalCompositeOperation = "source-over";
-          scheduleRender();
-        }, 700);
-        fogCleanup = function () {
-          window.removeEventListener("resize", resize);
-          window.removeEventListener("pointerdown", onPointerDown);
-          window.removeEventListener("pointermove", onPointerMove);
-          window.removeEventListener("pointerup", endStroke);
-          window.removeEventListener("pointercancel", endStroke);
-          window.removeEventListener("touchstart", onTouchStart);
-          window.removeEventListener("touchmove", onTouchMove);
-          window.removeEventListener("touchend", endStroke);
-          window.removeEventListener("touchcancel", endStroke);
-          window.clearInterval(refog);
-          cancelAnimationFrame(raf);
-        };
-      }
-      function updateFog() {
-        var weatherVisible = !document.getElementById("view-weather").hidden;
-        var shouldFog = MODE === "skywhy" && weatherVisible && WX.kind === "fog";
-        if (shouldFog && !fogCleanup) startFog();
-        if (!shouldFog && fogCleanup) stopFog();
       }
 
       /* ---------- brillo que sigue el dedo sobre el vidrio (SkyWhy) ----------
@@ -3524,8 +3343,6 @@
            weather view restores the snapshot's living sky. */
         if (name === "weather") setSkyPhoto(WX.photo);
         else setSkyPhoto(SKY_PHOTOS.night);
-        /* La niebla empaña solo la vista del clima en modo SkyWhy. */
-        if (typeof updateFog === "function") updateFog();
         window.scrollTo(0, 0);
         if (name === "solar") {
           if (solarSessionStart === null) solarSessionStart = Date.now();
