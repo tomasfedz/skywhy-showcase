@@ -93,15 +93,24 @@
         color-scheme: dark;
       }
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      html {
+        -webkit-text-size-adjust: 100%;
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
       body {
         margin: 0;
+        width: 100%;
+        overflow-x: hidden;
+        overflow-x: clip;
+        overflow-wrap: break-word;
         background: linear-gradient(180deg, var(--bg-grad-1) 0%, var(--bg) 340px, var(--bg) 100%);
         background-attachment: fixed;
         color: var(--text);
         font-family: var(--font);
         line-height: 1.5;
       }
+      img, svg, canvas { max-width: 100%; }
       .mono { font-family: var(--font); font-variant-numeric: tabular-nums; }
       .font-display, h1, h2, h3,
       .metric-value, .stat-value, .planet-dist, .counter-value, .hoy-date {
@@ -120,9 +129,10 @@
         font-variant-numeric: tabular-nums;
       }
       main {
+        width: 100%;
         max-width: 880px;
         margin: 0 auto;
-        padding: 20px 16px 48px;
+        padding: 20px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left));
         position: relative;
         z-index: 1;
       }
@@ -158,10 +168,14 @@
         background: var(--surface);
         color: var(--text);
         font: inherit;
-        font-size: 0.95rem;
+        /* 16px exactos: con menos, Safari en iPhone hace zoom
+           automático al tocar el campo y la página queda ampliada
+           y cortada a la derecha. */
+        font-size: 16px;
+        min-width: 0;
       }
       #city-input::placeholder { color: var(--dim); }
-      .showing-line { color: var(--dim); font-size: 0.82rem; margin-top: 7px; }
+      .showing-line { color: var(--dim); font-size: 0.82rem; margin-top: 7px; overflow-wrap: anywhere; }
       .showing-line strong { color: var(--text); font-weight: 600; }
       .search-retry {
         margin-top: 8px;
@@ -226,8 +240,9 @@
         justify-content: space-between;
         gap: 12px;
       }
+      .hero-top > div, .hero-temp > div { min-width: 0; }
       .place { font-size: 1.05rem; font-weight: 600; }
-      .place-sub { color: var(--dim); font-size: 0.9rem; }
+      .place-sub { color: var(--dim); font-size: 0.9rem; overflow-wrap: anywhere; }
       .unit-toggle {
         display: inline-flex;
         border: 1px solid var(--border);
@@ -244,6 +259,7 @@
       }
       .unit-toggle button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
       .toggles {
+        flex-shrink: 0;
         display: flex;
         flex-direction: column;
         align-items: flex-end;
@@ -300,7 +316,7 @@
       .updated-row {
         display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px;
       }
-      .updated-row .upd { color: var(--dim); font-size: 0.8rem; }
+      .updated-row .upd { color: var(--dim); font-size: 0.8rem; min-width: 0; overflow-wrap: anywhere; }
       .refresh-btn {
         flex-shrink: 0;
         border: 1px solid var(--border);
@@ -320,11 +336,11 @@
       /* ---------- metric cards ---------- */
       .metrics {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 12px;
         margin-top: 14px;
       }
-      @media (max-width: 400px) { .metrics { grid-template-columns: 1fr; } }
+      @media (max-width: 400px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
       .metric {
         background: var(--surface);
         border: 1px solid var(--border);
@@ -362,7 +378,9 @@
         font-weight: 600;
         margin-top: 4px;
       }
-      .metric-sub { color: var(--dim); font-size: 0.9rem; margin-top: 3px; }
+      .metric { min-width: 0; }
+      .metric-label { min-width: 0; }
+      .metric-sub { color: var(--dim); font-size: 0.9rem; margin-top: 3px; overflow-wrap: anywhere; }
 
       /* ---------- hourly strip (formato del prototipo: chips) ---------- */
       .hourly-strip {
@@ -421,7 +439,7 @@
       }
 
       /* ---------- ribbons ---------- */
-      .ribbons { display: grid; gap: 12px; margin-top: 14px; }
+      .ribbons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
       .ribbon {
         background: var(--surface);
         border: 1px solid var(--border);
@@ -430,7 +448,8 @@
       }
       .ribbon h3 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
       .ribbon h3 svg { flex-shrink: 0; }
-      .ribbon p { color: var(--dim); font-size: 0.95rem; margin-top: 6px; }
+      .ribbon { min-width: 0; }
+      .ribbon p { color: var(--dim); font-size: 0.95rem; margin-top: 6px; overflow-wrap: anywhere; }
       .ribbon p strong { color: var(--text); }
 
       /* ---------- orbital panel ---------- */
@@ -486,7 +505,7 @@
         padding: 18px;
         margin-top: 12px;
       }
-      .tilt-grid { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: 1fr; }
+      .tilt-grid { display: grid; gap: 12px; margin-top: 12px; grid-template-columns: minmax(0, 1fr); }
       .tilt-grid figure { margin: 0; }
       .tilt-grid svg {
         width: 100%; height: auto; display: block;
@@ -514,6 +533,7 @@
         color: var(--dim);
         font-size: 0.85rem;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 6px;
       }
       footer a { color: var(--sky); }
@@ -581,6 +601,7 @@
         margin-top: 16px;
       }
       .nav-card:active { transform: scale(0.99); }
+      .nav-card > span { min-width: 0; }
       .nav-card .nc-title { font-size: 1.02rem; font-weight: 700; display: block; }
       .nav-card .nc-sub { color: var(--dim); font-size: 0.9rem; display: block; margin-top: 2px; }
       .nav-card .nc-arrow { margin-left: auto; color: var(--dim); font-size: 1.15rem; flex-shrink: 0; }
@@ -595,7 +616,7 @@
         margin-top: 10px;
       }
       .calc-label { color: var(--dim); font-size: 0.82rem; margin-top: 8px; }
-      .planet-list { display: grid; gap: 12px; margin-top: 14px; }
+      .planet-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
       .planet-card {
         display: block; width: 100%; text-align: left;
         background: var(--surface);
@@ -629,8 +650,8 @@
       .galaxy-photo-wrap img { display: block; width: 100%; }
       .galaxy-photo-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
       .galaxy-fig figcaption { color: var(--dim); font-size: 0.82rem; margin-top: 8px; }
-      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-      @media (max-width: 420px) { .stat-grid { grid-template-columns: 1fr; } }
+      .stat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+      @media (max-width: 420px) { .stat-grid { grid-template-columns: minmax(0, 1fr); } }
       .stat-card {
         background: var(--surface);
         border: 1px solid var(--border);
@@ -670,8 +691,8 @@
         margin-top: 14px;
         font-size: 0.95rem;
       }
-      .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-      @media (max-width: 420px) { .fact-grid { grid-template-columns: 1fr; } }
+      .fact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+      @media (max-width: 420px) { .fact-grid { grid-template-columns: minmax(0, 1fr); } }
       .fact-row {
         background: var(--surface);
         border: 1px solid var(--border);
@@ -708,6 +729,8 @@
         overflow-x: auto;
       }
       /* matemática compuesta con KaTeX (LaTeX) */
+      .tex { max-width: 100%; }
+      p .tex { display: inline-block; overflow-x: auto; vertical-align: middle; }
       .tex .katex { font-size: 1.08em; }
       .formula .katex-display { margin: 0; padding: 2px 0; }
       .example-box .e-title .katex { text-transform: none; letter-spacing: normal; }
@@ -820,7 +843,7 @@
          Pure CSS scene behind the content, derived from the snapshot's
          WMO code and its sunrise/sunset (day/night). Veil keeps text
          readable; prefers-reduced-motion freezes the scene. */
-      .weather-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+      .weather-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; overflow: clip; pointer-events: none; }
       .weather-sky { position: absolute; inset: 0; background: var(--bg); transition: background 600ms ease; }
       .weather-bg[data-theme="light"][data-day="true"][data-kind="clear"] .weather-sky { background: linear-gradient(180deg, #79aef2 0%, #bcd7fb 55%, #e9f1ff 100%); }
       .weather-bg[data-theme="light"][data-day="false"][data-kind="clear"] .weather-sky { background: linear-gradient(180deg, #33477c 0%, #5d739e 55%, #93a5c9 100%); }
