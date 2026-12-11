@@ -1014,15 +1014,10 @@
         <p class="search-status" id="search-status" aria-live="polite"></p>
       </div>
 
-      <!-- Snapshot banner: the weather below is a labeled photo of build
-           time; the orbital panel and the Sistema Solar page keep
-           updating (computed from the date). -->
-      <div class="snapshot-banner" role="note" id="snapshot-banner">
-        <strong>Foto del momento:</strong> el clima de Rexburg que ves abajo es una captura del
-        <strong>martes 17 de noviembre de 2026, 11:45 AM</strong> (hora de Rexburg) y no se actualiza.
-        El <strong>Panel Orbital</strong> y la página del <strong>Sistema Solar</strong>, en cambio, se
-        calculan desde la fecha cada vez que abrís la página — esos sí están siempre al día.
-      </div>
+      <!-- Sin cartel de captura: al abrir, la página pide el clima en
+           vivo sola (ver initialLoad más abajo). La foto guardada solo
+           queda en pantalla si esa carga falla, fechada en su línea de
+           actualización. -->
 
       <!-- ================= MODO SKYWHY ================= -->
       <div id="mode-skywhy">
@@ -2483,7 +2478,6 @@
          background and the Moon all follow the new place. The choice persists in localStorage. If the API fails,
          the page falls back to Rexburg automatically. */
       var BAKED_CHROME = {
-        banner: document.getElementById("snapshot-banner").innerHTML,
         hourlySub: document.getElementById("hourly-sub").textContent,
         dailySub: document.getElementById("daily-sub").textContent,
         footer: document.getElementById("footer-data").innerHTML
@@ -2504,12 +2498,10 @@
         document.getElementById("showing-line").innerHTML = "Mostrando el clima de <strong>" + escHtml(placeLabelOf(PLACE)) + "</strong>" + (LIVE ? "" : " (por defecto)");
         document.getElementById("place-sub").textContent = fmtElevOf(PLACE) + " · " + PLACE.timezone;
         if (LIVE) {
-          document.getElementById("snapshot-banner").innerHTML = "<strong>Clima en vivo:</strong> estás viendo el clima actual de <strong>" + escHtml(PLACE.name) + "</strong>, cargado recién desde Open-Meteo con su hora local, su amanecer y atardecer y su elevación. El <strong>Panel Orbital</strong> y la página del <strong>Sistema Solar</strong> se siguen calculando desde la fecha, como siempre.";
           document.getElementById("hourly-sub").textContent = "Las próximas 24 horas en " + PLACE.name + ", en su hora local (" + PLACE.timezone + "), cargadas en vivo desde Open-Meteo.";
           document.getElementById("daily-sub").textContent = "Los próximos 7 días en " + PLACE.name + ", cargados en vivo desde Open-Meteo: máximas, mínimas, probabilidad de precipitación, amanecer y atardecer locales.";
-          document.getElementById("footer-data").innerHTML = "Datos del clima: <a href=\"https://open-meteo.com\" target=\"_blank\" rel=\"noopener\">Open-Meteo.com</a> (CC BY 4.0), cargados en vivo para " + escHtml(PLACE.name) + " (" + escHtml(PLACE.timezone) + "). Sin buscador, esta página muestra la foto de Rexburg del 17 de noviembre de 2026, 11:45 AM.";
+          document.getElementById("footer-data").innerHTML = "Datos del clima: <a href=\"https://open-meteo.com\" target=\"_blank\" rel=\"noopener\">Open-Meteo.com</a> (CC BY 4.0), cargados en vivo para " + escHtml(PLACE.name) + " (" + escHtml(PLACE.timezone) + "). Si la conexión falla al abrir, la página muestra en su lugar la foto guardada de Rexburg del 17 de noviembre de 2026, 11:45 AM, con su fecha.";
         } else {
-          document.getElementById("snapshot-banner").innerHTML = BAKED_CHROME.banner;
           document.getElementById("hourly-sub").textContent = BAKED_CHROME.hourlySub;
           document.getElementById("daily-sub").textContent = BAKED_CHROME.dailySub;
           document.getElementById("footer-data").innerHTML = BAKED_CHROME.footer;
@@ -2752,20 +2744,32 @@
         cityInputEl.value = "";
         lastResults = null; lastResultsHTML = ""; lastQuery = "";
         closeResults();
-        applyWeather(BAKED_SNAP, REXBURG_PLACE, false);
-        setSearchStatus("De vuelta en Rexburg, la ciudad por defecto.");
+        setSearchStatus("Cargando clima de Rexburg…");
+        fetchCityWeather(REXBURG_PLACE).then(function (res) {
+          applyWeather(res.data, res.place, true);
+          setSearchStatus("De vuelta en Rexburg, la ciudad por defecto — clima en vivo.");
+        }).catch(function () {
+          applyWeather(BAKED_SNAP, REXBURG_PLACE, false);
+          setSearchStatus("De vuelta en Rexburg. Sin conexión: mostramos la foto guardada del 17 de noviembre de 2026.", true);
+        });
       });
-      /* Restore the saved city, if any. If its fetch fails we simply
-         stay on the baked Rexburg snapshot already on screen. */
-      (function restoreCity() {
+      /* Carga inicial: al abrir, la página pide el clima en vivo sola —
+         la ciudad guardada si hay una, y si no, Rexburg — igual que si
+         se tocara Actualizar. La foto guardada ya está en pantalla
+         mientras tanto; si la carga falla, queda esa foto, con su
+         fecha en la línea de actualización, como respaldo. */
+      (function initialLoad() {
         var saved = loadSavedCity();
-        if (!saved || saved.lat == null || saved.lon == null || !saved.name) return;
-        setSearchStatus("Cargando clima de " + saved.name + "…");
-        fetchCityWeather(saved).then(function (res) {
+        var hasSaved = !!(saved && saved.lat != null && saved.lon != null && saved.name);
+        var target = hasSaved ? saved : REXBURG_PLACE;
+        setSearchStatus("Cargando clima de " + target.name + "…");
+        fetchCityWeather(target).then(function (res) {
           applyWeather(res.data, res.place, true);
           setSearchStatus("Clima de " + res.place.name + " en vivo, actualizado recién desde Open-Meteo.");
         }).catch(function () {
-          setSearchStatus("No se pudo cargar el clima guardado de " + saved.name + ". Mostramos Rexburg.", true);
+          setSearchStatus(hasSaved
+            ? "No se pudo cargar el clima guardado de " + saved.name + ". Mostramos la foto guardada de Rexburg."
+            : "No se pudo cargar el clima en vivo. Mostramos la foto guardada de Rexburg del 17 de noviembre de 2026.", true);
         });
       })();
     </script>
