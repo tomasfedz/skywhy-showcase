@@ -488,12 +488,28 @@
         object-fit: cover; object-position: center 30%;
       }
       .weather-bg[data-theme="dark"] .weather-photo { filter: brightness(0.72); }
+      /* Disco lunar OPACO: sin mix-blend — la Luna tapa las estrellas
+         que tiene detrás (con screen, lo oscuro del disco se volvía
+         transparente y las estrellas se veían a través, sobre todo en
+         luna nueva). El envoltorio es un círculo con fondo oscuro opaco
+         y la foto va ampliada ~118% para que el disco (que ocupa ~85%
+         del cuadro de la foto) llene todo el círculo, sin anillo negro
+         de esquinas ni halo. */
       .weather-moon-img {
         position: absolute;
         top: 9rem; right: max(0.75rem, 5vw);
-        width: clamp(84px, 22vw, 132px); height: auto;
-        mix-blend-mode: screen;
-        opacity: 0.96;
+        width: clamp(84px, 22vw, 132px); height: clamp(84px, 22vw, 132px);
+        border-radius: 50%;
+        overflow: hidden;
+        background: #040814;
+        opacity: 1;
+      }
+      .weather-moon-img img {
+        display: block;
+        width: 118%; height: 118%;
+        max-width: none;
+        margin: -9% 0 0 -9%;
+        object-fit: cover;
       }
       .weather-particles {
         position: fixed; inset: 0; z-index: 30; pointer-events: none;
@@ -1762,14 +1778,16 @@
         WX.moon = moonPhaseFor(new Date());
         var isDayLike = WX.dayPart === "day" || WX.dayPart === "dawn";
         /* The Moon rides on the sky at night/dusk when clouds don't hide
-           it. Its image is a disk on pure black, so mix-blend screen
-           drops the black and keeps only the lit part. */
+           it. It renders as an opaque circular disk (see
+           .weather-moon-img): no blend mode, so the disk — dark side
+           included — covers the stars behind it instead of letting
+           them shine through. */
         var showMoon = (WX.dayPart === "night" || WX.dayPart === "dusk") && (WX.kind === "clear" || WX.kind === "partly");
         var html = '<div class="weather-sky"></div>';
         html += '<img class="weather-photo" id="weather-photo" src="' + WX.photo + '" alt="" />';
         html += ambientHTML();
         html += '<span id="wx-particles-slot"></span>';
-        if (showMoon) html += '<img class="weather-moon-img" src="' + WX.moon.img + '" alt="" />';
+        if (showMoon) html += '<span class="weather-moon-img"><img src="' + WX.moon.img + '" alt="" /></span>';
         if (WX.kind === "thunder" && !prefersReducedMotion()) html += '<div class="weather-flash"></div>';
         html += '<div class="weather-veil"></div>';
         var bg = document.createElement("div");
