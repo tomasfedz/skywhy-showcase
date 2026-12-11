@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -754,7 +754,9 @@
       /* ---------- explainer dialog ---------- */
       .sheet-backdrop {
         position: fixed; inset: 0;
-        background: rgba(4, 10, 18, 0.55);
+        background: rgba(4, 10, 18, 0.58);
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        backdrop-filter: blur(10px) saturate(1.2);
         z-index: 40;
       }
       .sheet {
@@ -767,6 +769,9 @@
         overflow-y: auto;
         background: var(--surface);
         color: var(--text);
+        border: 1px solid var(--border);
+        -webkit-backdrop-filter: blur(36px) saturate(1.8);
+        backdrop-filter: blur(36px) saturate(1.8);
         border-radius: 20px 20px 0 0;
         padding: 22px 22px 30px;
         z-index: 41;
@@ -948,34 +953,37 @@
       }
 
       /* ---------- SkyWhy: vidrio esmerilado estilo Apple ----------
-         Solo en modo SkyWhy: superficies translúcidas, blur de fondo,
+         Solo en modo SkyWhy: material tipo iOS — superficie bien opaca
+         (85%) con desenfoque fuerte del fondo (blur 28px + saturación),
          radio más redondo (22px), una sombra suave y neutra y un filo
-         de luz arriba. Nada de glow dorado ni de color (sacado a pedido
-         de Tomi el 17-nov: "el glow esta muy fuerte, mejor sacalo"). */
+         de luz arriba. La idea: que se intuya el cielo detrás, pero que
+         ningún texto ni estrella de atrás se mezcle con el texto de la
+         tarjeta. Nada de glow dorado ni de color (sacado a pedido de
+         Tomi el 17-nov: "el glow esta muy fuerte, mejor sacalo"). */
       body.mode-skywhy {
         --radius: 22px;
-        --surface: rgba(255, 255, 255, 0.66);
-        --surface-alt: rgba(238, 242, 253, 0.58);
-        --border: rgba(140, 165, 220, 0.45);
-        --accent-soft: rgba(254, 243, 199, 0.78);
+        --surface: rgba(255, 255, 255, 0.85);
+        --surface-alt: rgba(240, 244, 253, 0.82);
+        --border: rgba(140, 165, 220, 0.5);
+        --accent-soft: rgba(254, 243, 199, 0.92);
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) body.mode-skywhy {
-          --surface: rgba(22, 34, 74, 0.6);
-          --surface-alt: rgba(29, 44, 92, 0.55);
-          --border: rgba(96, 122, 200, 0.42);
-          --accent-soft: rgba(42, 33, 16, 0.82);
+          --surface: rgba(24, 37, 80, 0.85);
+          --surface-alt: rgba(32, 48, 98, 0.82);
+          --border: rgba(120, 148, 215, 0.45);
+          --accent-soft: rgba(46, 36, 16, 0.92);
         }
       }
       :root[data-theme="dark"] body.mode-skywhy {
-        --surface: rgba(22, 34, 74, 0.6);
-        --surface-alt: rgba(29, 44, 92, 0.55);
-        --border: rgba(96, 122, 200, 0.42);
-        --accent-soft: rgba(42, 33, 16, 0.82);
+        --surface: rgba(24, 37, 80, 0.85);
+        --surface-alt: rgba(32, 48, 98, 0.82);
+        --border: rgba(120, 148, 215, 0.45);
+        --accent-soft: rgba(46, 36, 16, 0.92);
       }
       body.mode-skywhy .glass {
-        -webkit-backdrop-filter: blur(16px) saturate(1.5);
-        backdrop-filter: blur(16px) saturate(1.5);
+        -webkit-backdrop-filter: blur(28px) saturate(1.7);
+        backdrop-filter: blur(28px) saturate(1.7);
         box-shadow: 0 10px 32px rgba(8, 16, 44, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.38);
       }
       @media (prefers-color-scheme: dark) {
@@ -985,6 +993,55 @@
       }
       :root[data-theme="dark"] body.mode-skywhy .glass {
         box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+      body.mode-skywhy .mode-toggle,
+      body.mode-skywhy .unit-toggle,
+      body.mode-skywhy .theme-toggle,
+      body.mode-skywhy #city-input,
+      body.mode-skywhy .reset-city,
+      body.mode-skywhy .refresh-btn,
+      body.mode-skywhy .search-retry,
+      body.mode-skywhy .snapshot-banner,
+      body.mode-skywhy .chip,
+      body.mode-skywhy .back-btn,
+      body.mode-skywhy .nav-card,
+      body.mode-skywhy .planet-card,
+      body.mode-skywhy .galaxy-card,
+      body.mode-skywhy .stat-card,
+      body.mode-skywhy .counter-card,
+      body.mode-skywhy .fact-row,
+      body.mode-skywhy .comp-block,
+      body.mode-skywhy .example-box,
+      body.mode-skywhy .limits-box,
+      body.mode-skywhy .ladder-summary,
+      body.mode-skywhy .formula,
+      body.mode-skywhy .live-box,
+      body.mode-skywhy .badge-est,
+      body.mode-skywhy .readout,
+      body.mode-skywhy .tilt-grid svg,
+      body.mode-skywhy .detail-photo figcaption,
+      body.mode-skywhy .sheet .today-box,
+      body.mode-skywhy .star-btn,
+      body.mode-skywhy .sheet-close {
+        -webkit-backdrop-filter: blur(28px) saturate(1.7);
+        backdrop-filter: blur(28px) saturate(1.7);
+      }
+      /* El modal explicativo es el vidrio más opaco de todos: flota
+         sobre texto de la página (pronóstico, cintas) y nada de eso
+         tiene que leerse a través. Además el fondo de atrás se
+         desenfoca y se oscurece, como las hojas de iOS. */
+      body.mode-skywhy .sheet {
+        background: rgba(255, 255, 255, 0.92);
+        -webkit-backdrop-filter: blur(36px) saturate(1.8);
+        backdrop-filter: blur(36px) saturate(1.8);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) body.mode-skywhy .sheet {
+          background: rgba(22, 34, 76, 0.92);
+        }
+      }
+      :root[data-theme="dark"] body.mode-skywhy .sheet {
+        background: rgba(22, 34, 76, 0.92);
       }
       body.mode-skywhy .hourly-strip > * { box-shadow: none !important; }
       /* Excepción al vidrio: el desplegable de ciudades NO es vidrio.
@@ -1010,10 +1067,10 @@
         pointer-events: none;
       }
       .fog-hint p {
-        background: rgba(0,0,0,0.45); color: #fff;
+        background: rgba(0,0,0,0.55); color: #fff;
         border-radius: 999px; padding: 8px 16px;
         font-size: 0.8rem; font-weight: 500; text-align: center;
-        -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
       }
 
       /* ---------- modo Simple: héroe gigante estilo Samsung ---------- */
@@ -1086,7 +1143,7 @@
         <div class="hero-top">
           <div>
             <p class="place" id="place-name">Rexburg, Idaho</p>
-            <p class="place-sub" id="place-sub">4,862 ft · America/Boise</p>
+            <p class="place-sub" id="place-sub">4.862 ft · America/Boise</p>
           </div>
           <div class="toggles">
             <div class="unit-toggle" role="group" aria-label="Unidades de temperatura">
@@ -1169,7 +1226,7 @@
           (CC BY 4.0), capturados el 17 de noviembre de 2026 a las 11:45 AM hora de Rexburg (America/Boise).
         </p>
         <p>
-          Fondo vivo generado con AI: un cielo realista por condición y momento del día — despejado con
+          Fondo vivo generado con IA: un cielo realista por condición y momento del día — despejado con
           sol, noche estrellada, parcialmente nublado, nublado, lluvia, nieve, tormenta, niebla, amanecer
           y atardecer — elegido según el código WMO y la salida/puesta del sol de hoy. La Luna se dibuja
           con su fase real, calculada con el ciclo sinódico de 29,53 días. La lluvia y la nieve caen en
@@ -1190,7 +1247,7 @@
           (semieje 149,598 millones de km, excentricidad 0,0167). Próximo perihelio: 2 de enero de 2027 ·
           próximo afelio: 5 de julio de 2027.
         </p>
-        <p>Weather for Nerds — el clima de siempre, con el porqué incluido.</p>
+        <p>SkyWhy — el clima de siempre, con el porqué incluido.</p>
       </footer>
       </div><!-- /mode-skywhy -->
 
@@ -1594,7 +1651,7 @@
       function eraEs() { return LIVE ? "es" : "era"; }
       function estabaEsta() { return LIVE ? "está" : "estaba"; }
       function elevFtOf(m) { return Math.round(m * 3.28084); }
-      function fmtGrouped(n) { return Math.round(n).toLocaleString("en-US"); }
+      function fmtGrouped(n) { return Math.round(n).toLocaleString("es-AR"); }
 
       function wmoInfo(code) {
         if (code === 0) return { label: "Despejado", icon: "☀️" };
@@ -2204,12 +2261,12 @@
                 : "A esta elevación baja, la presión de estación casi coincide con la ajustada a nivel del mar y el agua hierve a los 212°F de siempre: los efectos de la altura acá prácticamente no se notan.",
               "¿Tu reloj marca otra cosa? Un reloj o barómetro mide la presión absoluta de estación, la presión real donde estás, mientras que esta tarjeta muestra como titular la presión ajustada a nivel del mar. En " + PLACE.name + ", a " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies (" + fmtGrouped(PLACE.elevationM) + " m), la presión de estación es unos " + Math.round(c.pressureMsl - c.surfacePressure) + " hPa menor que la de nivel del mar, porque hay menos columna de aire encima — baja más o menos 11,5 hPa cada 100 m. Por eso un reloj que marca cerca de los " + Math.round(c.surfacePressure) + " hPa coincide con la presión de estación de la app, y no con los " + fmtGrouped(c.pressureMsl) + " hPa a nivel del mar; una diferencia de 1 hPa entre el reloj y la app es ruido del sensor y redondeo, no un error."
             ],
-            today: hoyPrefix() + "la presión de estación en " + PLACE.name + " " + eraEs() + " " + Math.round(c.surfacePressure) + " hPa, ajustada a " + Math.round(c.pressureMsl) + " hPa a nivel del mar. Ese valor ajustado está " + (c.pressureMsl >= 1013 ? "un poco por encima del promedio (~1,013 hPa): más cerca de tiempo estable que de tormenta" : "por debajo del promedio (~1,013 hPa): señal de aire más inestable de lo normal") + "."
+            today: hoyPrefix() + "la presión de estación en " + PLACE.name + " " + eraEs() + " " + Math.round(c.surfacePressure) + " hPa, ajustada a " + Math.round(c.pressureMsl) + " hPa a nivel del mar. Ese valor ajustado está " + (c.pressureMsl >= 1013 ? "un poco por encima del promedio (~1.013 hPa): más cerca de tiempo estable que de tormenta" : "por debajo del promedio (~1.013 hPa): señal de aire más inestable de lo normal") + "."
           };
           case "wind": return {
             title: "Viento y ráfagas *",
             body: [
-              "La velocidad del viento que ves es el viento sostenido: un promedio de varios minutos. Las ráfagas son los picos breves, golpes cortos que pueden llegar a 1.5 o 2 veces la velocidad sostenida. Las ráfagas son las que hacen vibrar las ventanas, vuelcan el mobiliario del patio y convierten el regreso en bici en una batalla.",
+              "La velocidad del viento que ves es el viento sostenido: un promedio de varios minutos. Las ráfagas son los picos breves, golpes cortos que pueden llegar a 1,5 o 2 veces la velocidad sostenida. Las ráfagas son las que hacen vibrar las ventanas, vuelcan el mobiliario del patio y convierten el regreso en bici en una batalla.",
               "La dirección se reporta como el lugar DESDE donde viene el viento, no hacia donde va. Un viento norte sopla desde el norte hacia el sur. Suena al revés hasta que recordás que los marineros nombraban los vientos por su origen: un viento del norte trae consigo el aire del norte (frío, canadiense).",
               "El terreno manda mucho en el viento: los valles lo canalizan a lo largo de su eje y las llanuras altas lo dejan correr sin obstáculos — la llanura del río Snake, donde está Rexburg, es tierra de parques eólicos por eso mismo — y las costas lo ordenan en brisas que cambian entre el día y la noche.",
               "Para la sensación térmica, las ráfagas no cuentan: el cálculo usa el viento sostenido. Pero para manejar un vehículo alto por la I-15, el número a vigilar es el de las ráfagas."
@@ -2221,10 +2278,10 @@
             body: [
               "El índice UV es una escala (de 0 a 11+) que mide qué tan fuerte es la radiación ultravioleta del sol en su pico de mediodía. Predice el riesgo de quemaduras, no el brillo: un día fresco y ventoso puede tener un índice UV alto igual.",
               "La escala: 0–2 bajo (riesgo mínimo), 3–5 moderado (buscá sombra al mediodía, el protector solar es una buena idea), 6–7 alto, 8–10 muy alto y 11+ extremo. La piel clara puede quemarse en unos 25 minutos con un índice de 6.",
-              "La altura importa: el UV aumenta aproximadamente un 4–5% cada 1,000 pies de elevación porque hay menos atmósfera filtrándolo. A los " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies de " + PLACE.name + " recibís " + (elevFtOf(PLACE.elevationM) >= 500 ? "un ~" + Math.round(elevFtOf(PLACE.elevationM) / 1000 * 4.5) + "% más de UV que a nivel del mar bajo el mismo sol" : "casi el mismo UV que a nivel del mar bajo el mismo sol") + " — y el reflejo en la nieve puede casi duplicar tu exposición en invierno.",
+              "La altura importa: el UV aumenta aproximadamente un 4–5% cada 1.000 pies de elevación porque hay menos atmósfera filtrándolo. A los " + fmtGrouped(elevFtOf(PLACE.elevationM)) + " pies de " + PLACE.name + " recibís " + (elevFtOf(PLACE.elevationM) >= 500 ? "un ~" + Math.round(elevFtOf(PLACE.elevationM) / 1000 * 4.5) + "% más de UV que a nivel del mar bajo el mismo sol" : "casi el mismo UV que a nivel del mar bajo el mismo sol") + " — y el reflejo en la nieve puede casi duplicar tu exposición en invierno.",
               "El valor diario que se muestra es el máximo del día, que suele alcanzarse dentro de la hora cercana al mediodía solar. El UV de la mañana y del atardecer es mucho más débil, por eso el mediodía es la ventana a cuidar."
             ],
-            today: hoyPrefix() + "el máximo UV de hoy en " + PLACE.name + " " + eraEs() + " " + d0.uv.toFixed(1) + " — rango " + uvBand(d0.uv) + ". " + (PLACE.elevationM >= 500 ? "La elevación de " + PLACE.name + " hace que el sol del mediodía merezca respeto en una caminata larga." : "Al mediodía el sol pega más fuerte: en una caminata larga, sombra y protector siguen siendo buena idea.") + (!LIVE ? " Incluso a mediados de noviembre — y cuando llegue la nieve, el reflejo va a sumar lo suyo." : "")
+            today: hoyPrefix() + "el máximo UV de hoy en " + PLACE.name + " " + eraEs() + " " + d0.uv.toFixed(1).replace(".", ",") + " — rango " + uvBand(d0.uv) + ". " + (PLACE.elevationM >= 500 ? "La elevación de " + PLACE.name + " hace que el sol del mediodía merezca respeto en una caminata larga." : "Al mediodía el sol pega más fuerte: en una caminata larga, sombra y protector siguen siendo buena idea.") + (!LIVE ? " Incluso a mediados de noviembre — y cuando llegue la nieve, el reflejo va a sumar lo suyo." : "")
           };
         }
         return null;
@@ -2283,7 +2340,7 @@
           { id: "feels", label: "Sensación térmica", value: fmtFull(c.feelsF), sub: c.feelsF < c.tempF ? "el viento muerde esta noche" : "cerca de la temperatura real", aria: "Explicación de la sensación térmica" },
           { id: "pressure", label: "Presión", value: Math.round(c.pressureMsl) + " hPa", sub: "ajust. a nivel del mar · " + Math.round(c.surfacePressure) + " hPa acá a " + fmtElevOf(PLACE), aria: "Explicación de la presión a la elevación de " + PLACE.name },
           { id: "wind", label: "Viento", value: fmtWind(c.windMph), sub: "desde el " + windDirLabel(c.windDir) + " · ráfagas " + fmtWind(c.gustsMph), aria: "Explicación del viento y las ráfagas" },
-          { id: "uv", label: "Índice UV (máx)", value: d0.uv.toFixed(1), sub: "el pico de mediodía de hoy", aria: "Explicación del índice UV" }
+          { id: "uv", label: "Índice UV (máx)", value: d0.uv.toFixed(1).replace(".", ","), sub: "el pico de mediodía de hoy", aria: "Explicación del índice UV" }
         ];
         document.getElementById("metrics").innerHTML = cards.map(function (m) {
           return '<div class="metric touch-card glass"><div class="metric-head"><p class="metric-label">' + m.label + '</p>' +
@@ -2347,13 +2404,13 @@
           simpleMetric("Punto de rocío", fmtFull(c.dewF), dewComfort(c.dewF)) +
           simpleMetric("Viento", fmtWind(c.windMph), "desde el " + windDirLabel(c.windDir) + " · ráfagas " + fmtWind(c.gustsMph)) +
           simpleMetric("Presión", Math.round(c.pressureMsl) + " hPa", Math.round(c.surfacePressure) + " hPa a esta elevación") +
-          simpleMetric("Índice UV (máx)", d0.uv.toFixed(1), "el pico de mediodía de hoy") +
+          simpleMetric("Índice UV (máx)", d0.uv.toFixed(1).replace(".", ","), "el pico de mediodía de hoy") +
           "</div></section>";
         html += '<section aria-label="Próximas 24 horas"><h2 class="section-title">Próximas 24 horas</h2>' +
           '<div class="hourly-strip" role="list" aria-label="Pronóstico por hora">' + hourlyStripHTML() + "</div></section>";
         html += '<section aria-label="Pronóstico de 7 días"><h2 class="section-title">Pronóstico de 7 días</h2>' +
           '<div class="daily glass">' + dailyListHTML() + "</div></section>";
-        html += '<footer><p>Datos del clima: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). No uses esta página para decisiones de seguridad: consultá <a href="https://www.weather.gov" target="_blank" rel="noopener">weather.gov</a> para pronósticos y alertas oficiales.</p></footer>';
+        html += '<footer><p>Datos del clima: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). No usés esta página para decisiones de seguridad: consultá <a href="https://www.weather.gov" target="_blank" rel="noopener">weather.gov</a> para pronósticos y alertas oficiales.</p></footer>';
         root.innerHTML = html;
       }
 
