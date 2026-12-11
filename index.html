@@ -5,13 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Weather for Nerds — Rexburg + Panel Orbital</title>
+    <title>SkyWhy</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <!-- KaTeX: compone la matemática (LaTeX) de la página de distancias.
+         Si el CDN no carga, cada fórmula muestra su texto plano de respaldo. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
     <style>
       :root {
         --bg: #dbe6fb;
@@ -679,16 +682,19 @@
       .method h2 { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
       .method p { font-size: 0.94rem; margin-top: 8px; }
       .formula {
-        font-family: "IBM Plex Mono", monospace;
         background: var(--surface-alt);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 12px 16px;
+        padding: 14px 16px;
         margin-top: 12px;
         text-align: center;
-        font-size: 1.02rem; font-weight: 600;
-        overflow-x: auto; white-space: nowrap;
+        font-size: clamp(0.92rem, 3.9vw, 1.12rem); font-weight: 600;
+        overflow-x: auto;
       }
+      /* matemática compuesta con KaTeX (LaTeX) */
+      .tex .katex { font-size: 1.08em; }
+      .formula .katex-display { margin: 0; padding: 2px 0; }
+      .example-box .e-title .katex { text-transform: none; letter-spacing: normal; }
       .example-box {
         background: var(--surface);
         border: 1px solid var(--border);
@@ -1360,25 +1366,25 @@
           <p class="method-step">Escalón 1 · Dentro del sistema solar</p>
           <h2>Radar y tiempo de viaje de la luz</h2>
           <p>
-            La luz viaja a una velocidad conocida y finita: c = 299.792,458 km/s. Si mandamos una señal de
-            radar a un planeta, rebota y vuelve; midiendo el tiempo total t del viaje de ida y vuelta, la
+            La luz viaja a una velocidad conocida y finita: <span class="tex" data-tex="c = 299.792{,}458\ \mathrm{km/s}">c = 299.792,458 km/s</span>. Si mandamos una señal de
+            radar a un planeta, rebota y vuelve; midiendo el tiempo total <span class="tex" data-tex="t">t</span> del viaje de ida y vuelta, la
             distancia es la mitad del camino recorrido por la luz:
           </p>
-          <p class="formula">d = c · t / 2</p>
+          <p class="formula"><span class="tex" data-display="1" data-tex="d = \dfrac{c \cdot t}{2}">d = c · t / 2</span></p>
           <p>
             Y sin radar también: si sabés cuánto tarda la luz en llegar (por ejemplo, el retardo en las
-            comunicaciones con una sonda), la distancia es directamente d = c · t. La luz del Sol tarda
+            comunicaciones con una sonda), la distancia es directamente <span class="tex" data-tex="d = c \cdot t">d = c · t</span>. La luz del Sol tarda
             499 segundos en llegar a la Tierra: 8 minutos y 19 segundos.
           </p>
           <div class="example-box">
             <p class="e-title">Ejemplo resuelto · Venus por radar</p>
-            <p>1. Se emite un pulso de radar hacia Venus y el eco vuelve a los <strong>t = 280 s</strong>.</p>
-            <p>2. La luz recorrió ida y vuelta: c · t = 299.792 km/s × 280 s = 83.941.888 km.</p>
-            <p>3. La distancia es la mitad: d = 83.941.888 / 2 = <strong>41.970.944 km ≈ 42,0 millones de km</strong>.</p>
-            <p>4. En UA: 41,97 / 149,6 = <strong>0,28 UA</strong>. (Así, en 1961, el radar fijó el valor de la UA con una precisión que la astronomía clásica nunca había logrado.)</p>
+            <p>1. Se emite un pulso de radar hacia Venus y el eco vuelve a los <strong><span class="tex" data-tex="t = 280\ \mathrm{s}">t = 280 s</span></strong>.</p>
+            <p>2. La luz recorrió ida y vuelta: <span class="tex" data-tex="c \cdot t = 299.792\ \mathrm{km/s} \times 280\ \mathrm{s} = 83.941.888\ \mathrm{km}">c · t = 299.792 km/s × 280 s = 83.941.888 km</span>.</p>
+            <p>3. La distancia es la mitad: <span class="tex" data-tex="d = \dfrac{83.941.888}{2} = 41.970.944\ \mathrm{km} \approx 42{,}0\ \text{millones de km}">d = 83.941.888 / 2 = <strong>41.970.944 km ≈ 42,0 millones de km</strong></span>.</p>
+            <p>4. En UA: <span class="tex" data-tex="\dfrac{41{,}97}{149{,}6} = 0{,}28\ \mathrm{UA}">41,97 / 149,6 = <strong>0,28 UA</strong></span>. (Así, en 1961, el radar fijó el valor de la UA con una precisión que la astronomía clásica nunca había logrado.)</p>
           </div>
           <p class="limits-box">
-            <strong>Límites:</strong> La señal se debilita con la cuarta potencia de la distancia (1/r⁴: ida y vuelta), así que el radar
+            <strong>Límites:</strong> La señal se debilita con la cuarta potencia de la distancia (<span class="tex" data-tex="1/r^{4}">1/r⁴</span>: ida y vuelta), así que el radar
             directo solo sirve dentro del sistema solar — planetas, la Luna y asteroides cercanos. Para sondas
             lejanas se usa el mismo principio con transpondedores a bordo. Y ojo: mide la distancia en este
             instante, no la «distancia media» de la órbita.
@@ -1389,20 +1395,20 @@
           <p class="method-step">Escalón 2 · Distancias relativas</p>
           <h2>Tercera ley de Kepler</h2>
           <p>
-            Kepler descubrió que el cuadrado del período orbital T es proporcional al cubo del semieje mayor a
+            Kepler descubrió que el cuadrado del período orbital <span class="tex" data-tex="T">T</span> es proporcional al cubo del semieje mayor <span class="tex" data-tex="a">a</span>
             de la órbita. Para todo lo que orbita el Sol, usando años y UA, la constante vale exactamente 1:
           </p>
-          <p class="formula">a³ = T² · a = T^(2/3) (a en UA, T en años)</p>
+          <p class="formula"><span class="tex" data-display="1" data-tex="a^{3} = T^{2} \quad\Longrightarrow\quad a = T^{2/3} \quad (a\ \text{en UA},\ T\ \text{en años})">a³ = T² ⟹ a = T^(2/3) (a en UA, T en años)</span></p>
           <p>
             Esto da distancias <em>relativas</em>: cuántas veces más lejos que la Tierra está cada planeta,
             solo con medir cuánto tarda en dar una vuelta — algo observable desde la antigüedad.
           </p>
           <div class="example-box">
             <p class="e-title">Ejemplo resuelto · Marte desde su período</p>
-            <p>1. Marte tarda <strong>T = 1,881 años</strong> en orbitar el Sol (687 días).</p>
-            <p>2. T² = 1,881² = 3,538.</p>
-            <p>3. a = ³√3,538 = <strong>1,524 UA</strong>.</p>
-            <p>4. En km: 1,524 × 149,6 millones = <strong>228 millones de km</strong> — justo su distancia media real al Sol.</p>
+            <p>1. Marte tarda <strong><span class="tex" data-tex="T = 1{,}881\ \text{años}">T = 1,881 años</span></strong> en orbitar el Sol (687 días).</p>
+            <p>2. <span class="tex" data-tex="T^{2} = 1{,}881^{2} = 3{,}538">T² = 1,881² = 3,538</span>.</p>
+            <p>3. <span class="tex" data-tex="a = \sqrt[3]{3{,}538} = 1{,}524\ \mathrm{UA}">a = ³√3,538 = <strong>1,524 UA</strong></span>.</p>
+            <p>4. En km: <span class="tex" data-tex="1{,}524 \times 149{,}6\ \text{millones} = 228\ \text{millones de km}">1,524 × 149,6 millones = <strong>228 millones de km</strong></span> — justo su distancia media real al Sol.</p>
           </div>
           <p class="limits-box">
             <strong>Límites:</strong> Kepler solo da la escala relativa: dice que Marte está 1,524 veces más lejos que la Tierra, pero no
@@ -1418,27 +1424,27 @@
           <p>
             Es trigonometría pura, el mismo efecto de ver tu dedo «saltar» al guiñar un ojo y luego el otro.
             Observamos una estrella cercana en enero y en julio — desde extremos opuestos de la órbita
-            terrestre, una base de 2 UA — y medimos cuánto se desplaza contra las estrellas de fondo. La mitad
-            de ese desplazamiento es el ángulo de paralaje p. Por definición, una estrella con p = 1″ (un
+            terrestre, una base de <span class="tex" data-tex="2\ \mathrm{UA}">2 UA</span> — y medimos cuánto se desplaza contra las estrellas de fondo. La mitad
+            de ese desplazamiento es el ángulo de paralaje <span class="tex" data-tex="p">p</span>. Por definición, una estrella con <span class="tex" data-tex="p = 1^{\prime\prime}">p = 1″</span> (un
             segundo de arco) está a 1 pársec:
           </p>
-          <p class="formula">d (pc) = 1 / p (″)</p>
+          <p class="formula"><span class="tex" data-display="1" data-tex="d\,(\mathrm{pc}) = \dfrac{1}{p\,({}^{\prime\prime})}">d (pc) = 1 / p (″)</span></p>
           <p>
             <strong>¿Qué es un pársec?</strong> Es la distancia a la que 1 UA se ve bajo un ángulo de 1 segundo
-            de arco («parallax of one arc second»). Equivale a 206.265 UA, a 3,09 × 10¹³ km y a
-            <strong>3,26 años luz</strong>. Es el primer método que mide estrellas sin suposiciones: solo
+            de arco («parallax of one arc second»). Equivale a <span class="tex" data-tex="206.265\ \mathrm{UA}">206.265 UA</span>, a <span class="tex" data-tex="3{,}09 \times 10^{13}\ \mathrm{km}">3,09 × 10¹³ km</span> y a
+            <strong><span class="tex" data-tex="3{,}26\ \text{años luz}">3,26 años luz</span></strong>. Es el primer método que mide estrellas sin suposiciones: solo
             geometría.
           </p>
           <div class="example-box">
             <p class="e-title">Ejemplo resuelto · Próxima Centauri</p>
-            <p>1. Su paralaje medido es <strong>p = 0,77″</strong> (el mayor de todas las estrellas: es la más cercana).</p>
-            <p>2. d = 1 / 0,77 = <strong>1,30 pc</strong>.</p>
-            <p>3. En años luz: 1,30 × 3,26 = <strong>4,24 años luz</strong>.</p>
-            <p>4. En km: 1,30 × 3,09 × 10¹³ ≈ <strong>4,0 × 10¹³ km</strong> — cuarenta billones de km, y es la vecina de al lado.</p>
+            <p>1. Su paralaje medido es <strong><span class="tex" data-tex="p = 0{,}77^{\prime\prime}">p = 0,77″</span></strong> (el mayor de todas las estrellas: es la más cercana).</p>
+            <p>2. <span class="tex" data-tex="d = \dfrac{1}{0{,}77} = 1{,}30\ \mathrm{pc}">d = 1 / 0,77 = <strong>1,30 pc</strong></span>.</p>
+            <p>3. En años luz: <span class="tex" data-tex="1{,}30 \times 3{,}26 = 4{,}24\ \text{años luz}">1,30 × 3,26 = <strong>4,24 años luz</strong></span>.</p>
+            <p>4. En km: <span class="tex" data-tex="1{,}30 \times 3{,}09 \times 10^{13} \approx 4{,}0 \times 10^{13}\ \mathrm{km}">1,30 × 3,09 × 10¹³ ≈ <strong>4,0 × 10¹³ km</strong></span> — cuarenta billones de km, y es la vecina de al lado.</p>
           </div>
           <p class="limits-box">
             <strong>Límites:</strong> Los ángulos son diminutos: ni la estrella más cercana llega a 1″. Desde el suelo la atmósfera limita
-            la precisión a ~0,01″ (unos 100 pc útiles); el satélite Gaia mide hasta ~20 millonésimas de segundo
+            la precisión a <span class="tex" data-tex="{\sim}0{,}01^{\prime\prime}">~0,01″</span> (unos <span class="tex" data-tex="100\ \mathrm{pc}">100 pc</span> útiles); el satélite Gaia mide hasta ~20 millonésimas de segundo
             de arco en estrellas brillantes, pero el error crece con la distancia y más allá de unos miles de
             pársecs el paralaje deja de ser confiable. Para el resto de la galaxia — y fuera de ella — hacen
             falta los escalones siguientes.
@@ -1450,25 +1456,25 @@
           <h2>Módulo de distancia (velas estándar)</h2>
           <p>
             El brillo aparente de una estrella cae con el cuadrado de la distancia. Los astrónomos lo expresan
-            con magnitudes: m es el brillo aparente (el que medimos) y M el brillo absoluto (el que tendría a
-            10 pc). Si conocés M — porque el tipo de estrella te dice cuánto brilla de verdad — la distancia
+            con magnitudes: <span class="tex" data-tex="m">m</span> es el brillo aparente (el que medimos) y <span class="tex" data-tex="M">M</span> el brillo absoluto (el que tendría a
+            <span class="tex" data-tex="10\ \mathrm{pc}">10 pc</span>). Si conocés <span class="tex" data-tex="M">M</span> — porque el tipo de estrella te dice cuánto brilla de verdad — la distancia
             sale de:
           </p>
-          <p class="formula">m − M = 5 · log₁₀(d / 10 pc)</p>
+          <p class="formula"><span class="tex" data-display="1" data-tex="m - M = 5\,\log_{10}\!\left(\dfrac{d}{10\ \mathrm{pc}}\right)">m − M = 5 · log₁₀(d / 10 pc)</span></p>
           <p>
-            Despejando: <strong>d = 10^((m − M + 5) / 5)</strong> pársecs. El término m − M se llama módulo de
-            distancia: 0 significa que está a 10 pc; cada 5 magnitudes extra, la distancia se multiplica por 10.
+            Despejando: <strong><span class="tex" data-tex="d = 10^{(m-M+5)/5}">d = 10^((m − M + 5) / 5)</span></strong> pársecs. El término <span class="tex" data-tex="m - M">m − M</span> se llama módulo de
+            distancia: 0 significa que está a <span class="tex" data-tex="10\ \mathrm{pc}">10 pc</span>; cada 5 magnitudes extra, la distancia se multiplica por 10.
           </p>
           <div class="example-box">
-            <p class="e-title">Ejemplo resuelto · Una estrella con m = 10 y M = 0</p>
-            <p>1. Módulo de distancia: m − M = 10 − 0 = <strong>10</strong>.</p>
-            <p>2. 10 = 5 · log₁₀(d / 10) → log₁₀(d / 10) = 2 → d / 10 = 100.</p>
-            <p>3. d = <strong>1.000 pc</strong> = 1 kpc.</p>
-            <p>4. En años luz: 1.000 × 3,26 = <strong>3.260 años luz</strong>.</p>
-            <p>(Referencia: el Sol tiene M = 4,83. Si estuviera a 10 pc se vería como una estrellita de magnitud 4,83.)</p>
+            <p class="e-title">Ejemplo resuelto · Una estrella con <span class="tex" data-tex="m = 10">m = 10</span> y <span class="tex" data-tex="M = 0">M = 0</span></p>
+            <p>1. Módulo de distancia: <span class="tex" data-tex="m - M = 10 - 0 = 10">m − M = 10 − 0 = <strong>10</strong></span>.</p>
+            <p>2. <span class="tex" data-tex="10 = 5\,\log_{10}\!\left(\dfrac{d}{10}\right) \;\rightarrow\; \log_{10}\!\left(\dfrac{d}{10}\right) = 2 \;\rightarrow\; \dfrac{d}{10} = 100">10 = 5 · log₁₀(d / 10) → log₁₀(d / 10) = 2 → d / 10 = 100</span>.</p>
+            <p>3. <span class="tex" data-tex="d = 1.000\ \mathrm{pc} = 1\ \mathrm{kpc}">d = <strong>1.000 pc</strong> = 1 kpc</span>.</p>
+            <p>4. En años luz: <span class="tex" data-tex="1.000 \times 3{,}26 = 3.260\ \text{años luz}">1.000 × 3,26 = <strong>3.260 años luz</strong></span>.</p>
+            <p>(Referencia: el Sol tiene <span class="tex" data-tex="M = 4{,}83">M = 4,83</span>. Si estuviera a <span class="tex" data-tex="10\ \mathrm{pc}">10 pc</span> se vería como una estrellita de magnitud 4,83.)</p>
           </div>
           <p class="limits-box">
-            <strong>Límites:</strong> Todo depende de conocer M sin error — si te equivocás en el tipo de estrella, la distancia sale mal —
+            <strong>Límites:</strong> Todo depende de conocer <span class="tex" data-tex="M">M</span> sin error — si te equivocás en el tipo de estrella, la distancia sale mal —
             y el polvo interestelar absorbe luz y hace que la estrella se vea más débil (y parezca más lejana)
             de lo que está: hay que corregir por extinción. La precisión típica es del 10–20 %, mucho peor que
             el paralaje, pero alcanza donde el paralaje no llega.
@@ -1483,19 +1489,19 @@
             semanas. Henrietta Leavitt descubrió en 1912 que cuanto más largo es el período, más luminosa es la
             estrella. Una calibración moderna de esa relación (banda V) es aproximadamente:
           </p>
-          <p class="formula">M ≈ −2,43 · (log₁₀ P − 1) − 4,05 (P en días)</p>
+          <p class="formula"><span class="tex" data-display="1" data-tex="M \approx -2{,}43\,\bigl(\log_{10} P - 1\bigr) - 4{,}05 \quad (P\ \text{en días})">M ≈ −2,43 · (log₁₀ P − 1) − 4,05 (P en días)</span></p>
           <p>
-            El período se mide solo mirando cómo varía el brillo — no importa qué tan lejos esté. Eso da M; con
-            el brillo aparente m, el módulo de distancia del escalón 4 da la distancia. Así midió Edwin Hubble
+            El período se mide solo mirando cómo varía el brillo — no importa qué tan lejos esté. Eso da <span class="tex" data-tex="M">M</span>; con
+            el brillo aparente <span class="tex" data-tex="m">m</span>, el módulo de distancia del escalón 4 da la distancia. Así midió Edwin Hubble
             en 1923 la distancia a Andrómeda y demostró que era otra galaxia.
           </p>
           <div class="example-box">
-            <p class="e-title">Ejemplo resuelto · Una cefeida con P = 10 días en otra galaxia</p>
-            <p>1. log₁₀(10) = 1 → M ≈ −2,43 × (1 − 1) − 4,05 = <strong>−4,05</strong> (unas 3.500 veces el brillo del Sol).</p>
-            <p>2. Se la observa con brillo aparente <strong>m = 24</strong> (hace falta un telescopio grande).</p>
-            <p>3. Módulo: m − M = 24 − (−4,05) = <strong>28,05</strong>.</p>
-            <p>4. d = 10^((28,05 + 5) / 5) = 10^6,61 ≈ <strong>4,1 millones de pc ≈ 4,1 Mpc</strong>.</p>
-            <p>5. En años luz: 4,1 × 3,26 ≈ <strong>13 millones de años luz</strong>. Una galaxia entera, medida con una estrella que parpadea.</p>
+            <p class="e-title">Ejemplo resuelto · Una cefeida con <span class="tex" data-tex="P = 10\ \text{días}">P = 10 días</span> en otra galaxia</p>
+            <p>1. <span class="tex" data-tex="\log_{10}(10) = 1 \;\rightarrow\; M \approx -2{,}43 \times (1 - 1) - 4{,}05 = -4{,}05">log₁₀(10) = 1 → M ≈ −2,43 × (1 − 1) − 4,05 = <strong>−4,05</strong></span> (unas 3.500 veces el brillo del Sol).</p>
+            <p>2. Se la observa con brillo aparente <strong><span class="tex" data-tex="m = 24">m = 24</span></strong> (hace falta un telescopio grande).</p>
+            <p>3. Módulo: <span class="tex" data-tex="m - M = 24 - (-4{,}05) = 28{,}05">m − M = 24 − (−4,05) = <strong>28,05</strong></span>.</p>
+            <p>4. <span class="tex" data-tex="d = 10^{(28{,}05+5)/5} = 10^{6{,}61} \approx 4{,}1\ \text{millones de pc} \approx 4{,}1\ \mathrm{Mpc}">d = 10^((28,05 + 5) / 5) = 10^6,61 ≈ <strong>4,1 millones de pc ≈ 4,1 Mpc</strong></span>.</p>
+            <p>5. En años luz: <span class="tex" data-tex="4{,}1 \times 3{,}26 \approx 13\ \text{millones de años luz}">4,1 × 3,26 ≈ <strong>13 millones de años luz</strong></span>. Una galaxia entera, medida con una estrella que parpadea.</p>
           </div>
           <p class="limits-box">
             <strong>Límites:</strong> La relación hay que calibrarla con cefeidas cercanas de distancia conocida por paralaje — si esa
@@ -3541,6 +3547,24 @@
         var fact = openPlanetName ? PLANET_FACTS[openPlanetName] : null;
         if (box && fact) box.innerHTML = liveBoxHTML(fact);
       }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script>
+      /* Compone en LaTeX (KaTeX) la matemática de la página de distancias.
+         Cada .tex guarda su TeX en data-tex y el texto plano como respaldo:
+         si KaTeX no cargó, el respaldo queda visible tal cual. */
+      (function () {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll(".tex");
+        for (var i = 0; i < nodes.length; i++) {
+          try {
+            katex.render(nodes[i].getAttribute("data-tex"), nodes[i], {
+              displayMode: nodes[i].hasAttribute("data-display"),
+              throwOnError: false
+            });
+          } catch (e) { /* queda el texto plano de respaldo */ }
+        }
+      })();
     </script>
   </body>
 </html>
