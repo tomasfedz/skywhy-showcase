@@ -19,6 +19,9 @@
         --bg-grad-2: #e8eefc;
         --surface: #ffffff;
         --surface-alt: #eef2fd;
+        --surface-solid: #ffffff;
+        --surface-alt-solid: #eef2fd;
+        --border-solid: #c3d0ec;
         --text: #101a38;
         --dim: #4c5a7d;
         --border: #c3d0ec;
@@ -41,6 +44,9 @@
           --bg-grad-2: #16224a;
           --surface: #16224a;
           --surface-alt: #1d2c5c;
+          --surface-solid: #16224a;
+          --surface-alt-solid: #24366e;
+          --border-solid: #3d5291;
           --text: #e8edff;
           --dim: #a3b1d9;
           --border: #2c3d75;
@@ -62,6 +68,9 @@
         --bg-grad-2: #16224a;
         --surface: #16224a;
         --surface-alt: #1d2c5c;
+        --surface-solid: #16224a;
+        --surface-alt-solid: #24366e;
+        --border-solid: #3d5291;
         --text: #e8edff;
         --dim: #a3b1d9;
         --border: #2c3d75;
@@ -115,7 +124,7 @@
       .snapshot-banner strong { color: var(--accent); }
 
       /* ---------- city search ---------- */
-      .city-search { margin-top: 18px; position: relative; }
+      .city-search { margin-top: 18px; position: relative; z-index: 40; }
       .city-search > label {
         font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
         text-transform: uppercase; color: var(--dim); display: block;
@@ -145,13 +154,23 @@
       }
       .search-results {
         position: absolute; left: 0; right: 0; top: calc(100% + 6px);
-        /* (positioned relative to .city-search) */
-        background: var(--surface);
-        border: 1px solid var(--border);
+        /* Fondo SÓLIDO y opaco: no usar var(--surface), que en modo
+           SkyWhy es translúcido (vidrio) y dejaba ver el héroe, la
+           tarjeta del Sistema Solar y la temperatura a través de la
+           lista, haciendo ilegibles las sugerencias. Las variables
+           *-solid nunca son sobrescritas por el modo vidrio, así el
+           desplegable se lee sobre cualquier contenido, en claro y
+           en oscuro. Sin backdrop-filter a propósito. */
+        background: var(--surface-solid);
+        color: var(--text);
+        opacity: 1;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border: 1px solid var(--border-solid);
         border-radius: var(--radius);
-        z-index: 35;
+        z-index: 45;
         overflow: hidden;
-        box-shadow: 0 12px 32px rgba(10, 25, 40, 0.22);
+        box-shadow: 0 16px 40px rgba(4, 10, 28, 0.38), 0 2px 8px rgba(4, 10, 28, 0.22);
       }
       .search-item {
         display: block; width: 100%; text-align: left;
@@ -160,7 +179,7 @@
         padding: 10px 14px;
       }
       .search-item:last-child { border-bottom: 0; }
-      .search-item:hover, .search-item:focus-visible { background: var(--surface-alt); }
+      .search-item:hover, .search-item:focus-visible { background: var(--surface-alt-solid); }
       .search-item-name { font-weight: 600; display: block; }
       .search-item-sub { color: var(--dim); font-size: 0.88rem; display: block; }
       .search-loading, .search-empty { padding: 12px 14px; color: var(--dim); font-size: 0.92rem; }
@@ -962,6 +981,16 @@
         box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       }
       body.mode-skywhy .hourly-strip > * { box-shadow: none !important; }
+      /* Excepción al vidrio: el desplegable de ciudades NO es vidrio.
+         Aunque el modo SkyWhy vuelva translúcidas las superficies, las
+         sugerencias van siempre sobre fondo sólido y opaco. */
+      body.mode-skywhy .search-results {
+        background: var(--surface-solid);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      body.mode-skywhy .search-item:hover,
+      body.mode-skywhy .search-item:focus-visible { background: var(--surface-alt-solid); }
 
       /* ---------- niebla que se limpia con el dedo (SkyWhy) ---------- */
       .fog-wipe {
