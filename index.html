@@ -385,13 +385,18 @@
       .metric-sub { color: var(--dim); font-size: 0.9rem; margin-top: 3px; overflow-wrap: anywhere; }
 
       /* ---------- hourly strip (formato del prototipo: chips) ---------- */
+      /* La tira scrollea en horizontal; adentro, .hourly-track lleva
+         la curva de temperatura en su propio carril (arriba) y la fila
+         de chips abajo, ambos con el mismo ancho exacto, así la curva
+         acompaña a los chips al scrollear sin desalinearse. */
       .hourly-strip {
-        display: flex; gap: 8px;
         overflow-x: auto;
         margin: 4px -8px 0;
-        padding: 16px 8px;
+        padding: 12px 8px 14px;
         scrollbar-width: thin;
       }
+      .hourly-track { width: max-content; }
+      .hourly-chips { display: flex; gap: 10px; }
       .hour-chip {
         flex-shrink: 0;
         width: 68px;
@@ -405,12 +410,11 @@
       .hour-chip .h-icon { font-size: 1.05rem; margin-top: 6px; line-height: 1.2; }
       .hour-chip .h-temp { font-family: var(--font); font-size: 1rem; font-weight: 600; margin-top: 4px; }
       .hour-chip .h-pop { font-size: 0.78rem; color: var(--frost); margin-top: 4px; }
-      /* La banda gris de "Próximas 24 horas" — causa raíz (igual que en el
-         prototipo): la tira scrollea (overflow-x) y recorta las sombras de
-         los chips, que se funden en una banda gris de bordes duros. Los
-         chips de la tira no proyectan sombra: el vidrio y el borde ya
-         leen como tarjetas y no queda nada que recortar. */
-      .hourly-strip > * { box-shadow: none !important; }
+      /* Los chips de la tira no proyectan sombra externa: la tira
+         scrollea (overflow-x) y recortaría las sombras en una banda
+         gris de bordes duros. El vidrio y el borde ya leen como
+         tarjetas y no queda nada que recortar. */
+      .hourly-strip .hour-chip { box-shadow: none !important; }
 
       /* ---------- daily: lista dividida en una sola tarjeta ---------- */
       .daily {
@@ -1177,7 +1181,7 @@
       :root[data-theme="dark"] body.mode-skywhy .sheet {
         background: rgba(22, 34, 76, 0.92);
       }
-      body.mode-skywhy .hourly-strip > * { box-shadow: none !important; }
+      body.mode-skywhy .hourly-strip .hour-chip { box-shadow: none !important; }
       /* Excepción al vidrio: el desplegable de ciudades NO es vidrio.
          Aunque el modo SkyWhy vuelva translúcidas las superficies, las
          sugerencias van siempre sobre fondo sólido y opaco. */
@@ -1222,25 +1226,36 @@
       }
       .simple-metric-head .metric-badge { margin-top: 0; flex-shrink: 0; }
 
-      /* Tira de 24 horas: curva suave de temperatura detrás de los
-         chips (se intuye a través del vidrio y se ve entera en los
-         huecos y en las bandas de arriba/abajo) y el chip de «Ahora»
-         destacado con acento. */
-      .hourly-strip { position: relative; }
+      /* Tira de 24 horas: curva suave de temperatura en su propio
+         carril, arriba de los chips, con un punto sobre el centro de
+         cada chip y el de «Ahora» en ámbar. Sin relleno bajo la
+         curva: el relleno plano anterior se leía como un rectángulo
+         grisáceo detrás de los chips, y como el SVG heredaba el
+         max-width: 100% global, al scrollear la tira ese panel
+         terminaba de golpe a mitad de pantalla y la línea asomaba
+         desprolija entre los huecos. Ahora la curva va en flujo,
+         con el ancho exacto de la fila de chips (max-width: none),
+         y solo lleva un halo suave del mismo trazo para que se lea
+         sobre el cielo sin banda detrás. */
       .hourly-curve {
-        position: absolute; left: 8px; top: 0; height: 100%;
-        pointer-events: none; z-index: 0;
+        display: block;
+        max-width: none;
+        height: 34px;
+        margin-bottom: 4px;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .hourly-curve-halo {
+        fill: none; stroke: var(--sky); stroke-width: 7;
+        stroke-linecap: round; stroke-linejoin: round; opacity: 0.13;
       }
       .hourly-curve-line {
-        fill: none; stroke: var(--sky); stroke-width: 3;
-        stroke-linecap: round; stroke-linejoin: round; opacity: 0.8;
+        fill: none; stroke: var(--sky); stroke-width: 2.5;
+        stroke-linecap: round; stroke-linejoin: round; opacity: 0.95;
       }
-      .hourly-curve-area { fill: var(--sky); opacity: 0.22; stroke: none; }
-      .hourly-curve-now { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 1.5; }
-      .hour-chip {
-        position: relative; z-index: 1;
-        background: color-mix(in srgb, var(--surface) 86%, transparent);
-      }
+      .hourly-curve-dot { fill: var(--sky); opacity: 0.5; }
+      .hourly-curve-now { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 1.8; }
+      .hour-chip { position: relative; }
       .hour-chip.is-now {
         border: 2px solid var(--accent);
         background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
@@ -1419,7 +1434,7 @@
       .tilt-card { margin-top: 16px; }
       .day-row { padding: 14px 18px; }
       .day-row + .day-row { border-top-color: color-mix(in srgb, var(--border) 55%, transparent); }
-      .hourly-strip { gap: 10px; padding-top: 18px; padding-bottom: 18px; }
+      .hourly-strip { padding-top: 12px; padding-bottom: 14px; }
       .hour-chip { border-radius: 20px; padding: 14px 8px; }
       .nav-card { padding: 18px 20px; margin-top: 20px; }
       .planet-card, .galaxy-card, .counter-card, .ladder-summary { padding: 20px; }
@@ -1530,7 +1545,7 @@
       }
       /* Chips de horas: solo filo especular interno, sin sombra
          externa que la tira recorte en banda gris. */
-      body.mode-skywhy .hourly-strip > .hour-chip {
+      body.mode-skywhy .hourly-strip .hour-chip {
         box-shadow:
           inset 0 1px 0 var(--glass-edge),
           inset 0 -1px 0 var(--glass-edge-low) !important;
@@ -1621,50 +1636,85 @@
       }
 
       /* --- la explicación del * se abre flotando ---
-         Mismo gesto que una cinta: sube suave desde abajo, queda
-         levitando con el balanceo lento y la sombra profunda de
-         la tarjeta despegada. En pantallas anchas flota centrada.
-         El fondo oscurecido entra con un fundido corto. */
+         Mismo gesto que una cinta, pero ágil: entra rápido
+         (380 ms) subiendo desde abajo con una leve escala y un
+         pelín de sobrepaso al asentarse en la flotación, y al
+         cerrarse sale en 200 ms bajando y desvaneciéndose
+         (clase .is-closing, que pone el JS antes de ocultar).
+         En pantallas anchas flota centrada. El fondo oscurecido
+         acompaña con un fundido corto en ambos sentidos. */
       .sheet-backdrop:not([hidden]) {
-        animation: sheet-backdrop-fade 320ms ease both;
+        animation: sheet-backdrop-fade 220ms ease both;
+      }
+      .sheet-backdrop.is-closing {
+        animation: sheet-backdrop-fade-out 200ms ease both;
       }
       @keyframes sheet-backdrop-fade {
         from { opacity: 0; }
         to { opacity: 1; }
       }
+      @keyframes sheet-backdrop-fade-out {
+        from { opacity: 1; }
+        to { opacity: 0; }
+      }
+      .sheet { transform-origin: 50% 100%; }
       .sheet:not([hidden]) {
         animation:
-          sheet-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both,
-          sheet-bob 6.5s ease-in-out 620ms infinite;
+          sheet-rise 380ms cubic-bezier(0.34, 1.28, 0.64, 1) both,
+          sheet-bob 6.5s ease-in-out 380ms infinite;
+      }
+      .sheet.is-closing {
+        animation: sheet-sink 200ms cubic-bezier(0.4, 0, 1, 1) both;
+        pointer-events: none;
       }
       @keyframes sheet-rise {
-        from { transform: translate(-50%, 26px) scale(0.985); opacity: 0; }
+        from { transform: translate(-50%, 34px) scale(0.96); opacity: 0; }
         to { transform: translate(-50%, -6px) scale(1.004); opacity: 1; }
+      }
+      @keyframes sheet-sink {
+        from { transform: translate(-50%, -6px) scale(1.004); opacity: 1; }
+        to { transform: translate(-50%, 20px) scale(0.97); opacity: 0; }
       }
       @keyframes sheet-bob {
         0%, 100% { transform: translate(-50%, -6px) scale(1.004); }
         50% { transform: translate(-50%, -11px) scale(1.004); }
       }
       @media (min-width: 640px) {
+        .sheet { transform-origin: 50% 50%; }
         .sheet:not([hidden]) {
           animation:
-            sheet-rise-centered 620ms cubic-bezier(0.22, 1, 0.36, 1) both,
-            sheet-bob-centered 6.5s ease-in-out 620ms infinite;
+            sheet-rise-centered 380ms cubic-bezier(0.34, 1.28, 0.64, 1) both,
+            sheet-bob-centered 6.5s ease-in-out 380ms infinite;
+        }
+        .sheet.is-closing {
+          animation: sheet-sink-centered 200ms cubic-bezier(0.4, 0, 1, 1) both;
         }
         @keyframes sheet-rise-centered {
-          from { transform: translate(-50%, calc(-50% + 26px)) scale(0.985); opacity: 0; }
+          from { transform: translate(-50%, calc(-50% + 34px)) scale(0.96); opacity: 0; }
           to { transform: translate(-50%, calc(-50% - 6px)) scale(1.004); opacity: 1; }
+        }
+        @keyframes sheet-sink-centered {
+          from { transform: translate(-50%, calc(-50% - 6px)) scale(1.004); opacity: 1; }
+          to { transform: translate(-50%, calc(-50% + 20px)) scale(0.97); opacity: 0; }
         }
         @keyframes sheet-bob-centered {
           0%, 100% { transform: translate(-50%, calc(-50% - 6px)) scale(1.004); }
           50% { transform: translate(-50%, calc(-50% - 11px)) scale(1.004); }
         }
       }
+      /* La tarjeta de información tocada se levanta al mismo ritmo
+         ágil que su explicación (las cintas conservan el suyo). */
+      .metric.is-floating {
+        animation:
+          ribbon-rise 420ms cubic-bezier(0.34, 1.28, 0.64, 1) both,
+          ribbon-bob 6.5s ease-in-out 420ms infinite;
+      }
       @media (prefers-reduced-motion: reduce) {
         .ribbon, .metric { transition: none; }
         .ribbon:not(.is-floating):hover { transform: none; }
         .ribbon.is-floating, .metric.is-floating { animation: none; transform: none; }
-        .sheet:not([hidden]), .sheet-backdrop:not([hidden]) { animation: none; }
+        .sheet:not([hidden]), .sheet.is-closing,
+        .sheet-backdrop:not([hidden]), .sheet-backdrop.is-closing { animation: none; }
       }
 
       /* Navegación móvil: píldora de vidrio flotante, despegada de
@@ -2905,7 +2955,7 @@
       function isNightLike() { return WX.dayPart === "night" || WX.dayPart === "dusk"; }
       /* Curva suave (Catmull-Rom → Bézier) por los centros de los
          chips de la tira horaria: la forma del día de un vistazo,
-         detrás del vidrio de los chips. */
+         en su propio carril arriba de los chips. */
       function smoothCurvePath(pts) {
         if (pts.length < 2) return "";
         var d = "M" + pts[0].x.toFixed(1) + "," + pts[0].y.toFixed(1);
@@ -2921,32 +2971,39 @@
         var c = SNAP.current;
         /* El primer chip es AHORA (temperatura y condición actuales,
            destacado); después vienen las próximas 24 horas. La curva
-           une los 25 puntos detrás de los chips. */
+           une los 25 puntos en el carril de arriba, cada punto sobre
+           el centro de su chip: pitch = ancho del chip (68) + gap de
+           la fila (10), el mismo que usa .hourly-chips en CSS. Sin
+           relleno bajo la curva, para que no quede ningún panel
+           plano detrás de los chips. */
         var temps = [c.tempF].concat(SNAP.hourly.map(function (h) { return h.F; }));
         var tMin = Math.min.apply(null, temps), tMax = Math.max.apply(null, temps);
         var span = Math.max(4, tMax - tMin);
-        var pitch = 76, chipW = 68;
+        var pitch = 78, chipW = 68;
         var width = temps.length * pitch - (pitch - chipW);
         var pts = temps.map(function (t, i) {
-          return { x: i * pitch + chipW / 2, y: 84 - ((t - tMin) / span) * 68 };
+          return { x: i * pitch + chipW / 2, y: 28 - ((t - tMin) / span) * 22 };
         });
         var line = smoothCurvePath(pts);
-        var curve = '<svg class="hourly-curve" width="' + width + '" viewBox="0 0 ' + width + ' 100" preserveAspectRatio="none" aria-hidden="true">' +
-          '<path class="hourly-curve-area" d="' + line + " L" + pts[pts.length - 1].x.toFixed(1) + ",100 L" + pts[0].x.toFixed(1) + ',100 Z"/>' +
-          '<path class="hourly-curve-line" vector-effect="non-scaling-stroke" d="' + line + '"/>' +
-          '<circle class="hourly-curve-now" cx="' + pts[0].x + '" cy="' + pts[0].y.toFixed(1) + '" r="3.4"/></svg>';
+        var dots = pts.slice(1).map(function (p) {
+          return '<circle class="hourly-curve-dot" cx="' + p.x + '" cy="' + p.y.toFixed(1) + '" r="2"/>';
+        }).join("");
+        var curve = '<svg class="hourly-curve" width="' + width + '" height="34" viewBox="0 0 ' + width + ' 34" aria-hidden="true">' +
+          '<path class="hourly-curve-halo" d="' + line + '"/>' +
+          '<path class="hourly-curve-line" d="' + line + '"/>' + dots +
+          '<circle class="hourly-curve-now" cx="' + pts[0].x + '" cy="' + pts[0].y.toFixed(1) + '" r="3.6"/></svg>';
         var nowChip = '<div class="hour-chip touch-card glass is-now" role="listitem" aria-label="Ahora: ' + fmtFull(c.tempF) + ", " + wmoLabel(c.code) + '">' +
           '<span class="h-time">Ahora</span>' +
           '<span class="h-icon" aria-hidden="true">' + wmoIcon(c.code) + "</span>" +
           '<span class="h-temp">' + fmt(c.tempF) + "</span>" +
           '<span class="h-pop">—</span></div>';
-        return curve + nowChip + SNAP.hourly.map(function (h) {
+        return '<div class="hourly-track">' + curve + '<div class="hourly-chips">' + nowChip + SNAP.hourly.map(function (h) {
           return '<div class="hour-chip touch-card glass" role="listitem">' +
             '<span class="h-time">' + h.label + "</span>" +
             '<span class="h-icon" aria-hidden="true">' + wmoIcon(h.code) + "</span>" +
             '<span class="h-temp">' + fmt(h.F) + "</span>" +
             '<span class="h-pop">' + (h.pop != null ? Math.round(h.pop) + "%" : "—") + "</span></div>";
-        }).join("");
+        }).join("") + "</div></div>";
       }
       function dailyListHTML() {
         /* Barra de rango de cada día escalada contra la semana
@@ -3348,9 +3405,14 @@
 
       /* ---------- explainer sheet ---------- */
       var lastFocus = null;
+      var sheetCloseTimer = null;
       function openExplainer(id, sourceBtn) {
         var ex = explainerFor(id);
         if (!ex) return;
+        /* Si justo se estaba cerrando, cancelá la salida: entra de nuevo. */
+        if (sheetCloseTimer) { clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
+        document.getElementById("sheet").classList.remove("is-closing");
+        document.getElementById("sheet-backdrop").classList.remove("is-closing");
         lastFocus = document.activeElement;
         document.getElementById("sheet-title").textContent = ex.title;
         document.getElementById("sheet-body").innerHTML = ex.body.map(function (p) { return "<p>" + p + "</p>"; }).join("") + (ex.visual || "");
@@ -3372,14 +3434,32 @@
         document.getElementById("sheet-close").focus();
       }
       function closeExplainer() {
-        document.getElementById("sheet-backdrop").hidden = true;
-        document.getElementById("sheet").hidden = true;
+        var sheet = document.getElementById("sheet");
+        var backdrop = document.getElementById("sheet-backdrop");
+        if (sheet.hidden || sheetCloseTimer) return;
         /* Al cerrar la explicación, la tarjeta o cinta que flotaba
-           vuelve a su lugar con la transición suave del CSS. */
+           vuelve a su lugar con la transición suave del CSS, al
+           mismo tiempo que la explicación sale bajando. */
         var floating = document.querySelectorAll(".ribbon.is-floating, .metric.is-floating");
         for (var i = 0; i < floating.length; i++) floating[i].classList.remove("is-floating");
         if (lastFocus && lastFocus.setAttribute) lastFocus.setAttribute("aria-expanded", "false");
         if (lastFocus && lastFocus.focus) lastFocus.focus();
+        /* Salida rápida y suave (200 ms, ver .is-closing en el CSS);
+           con prefers-reduced-motion se oculta al instante. */
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          backdrop.hidden = true;
+          sheet.hidden = true;
+          return;
+        }
+        sheet.classList.add("is-closing");
+        backdrop.classList.add("is-closing");
+        sheetCloseTimer = setTimeout(function () {
+          sheetCloseTimer = null;
+          backdrop.hidden = true;
+          sheet.hidden = true;
+          sheet.classList.remove("is-closing");
+          backdrop.classList.remove("is-closing");
+        }, 210);
       }
       document.getElementById("sheet-close").addEventListener("click", closeExplainer);
       document.getElementById("sheet-backdrop").addEventListener("click", closeExplainer);
