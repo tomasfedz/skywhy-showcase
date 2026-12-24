@@ -1557,6 +1557,15 @@
           inset 0 1px 0 rgba(255, 255, 255, 0.55),
           inset 0 -1px 0 rgba(180, 83, 9, 0.18);
       }
+      /* Píldora orbital elegida: invertida y sólida, como el
+         interruptor activo. Sin esto, el fondo de vidrio de arriba
+         pisa el fondo invertido de .chip[aria-pressed] pero deja su
+         texto oscuro, y queda oscuro sobre oscuro. */
+      body.mode-skywhy .chip[aria-pressed="true"] {
+        background: var(--text);
+        color: var(--bg);
+        border-color: var(--text);
+      }
       /* Los tintes de acento se conservan sobre el vidrio. */
       body.mode-skywhy .metric.metric-highlight {
         background:
@@ -4080,7 +4089,7 @@
         var marEquinoxDay = dayOfYearFor(orbital.marEquinox.month, orbital.marEquinox.day, year);
         var selectedMilestone = milestoneById(orbSelectedId, year);
         var selectedDistance = (selectedMilestone && selectedMilestone.distanceMkm != null) ? selectedMilestone.distanceMkm : distanceForDay(selectedDay, year);
-        var selectedLabel = orbSelectedId === "today" ? "Hoy (HOY)" : (selectedMilestone ? selectedMilestone.label : "Fecha elegida");
+        var selectedLabel = orbSelectedId === "today" ? "Hoy" : (selectedMilestone ? selectedMilestone.label : "Fecha elegida");
         var stage = stageForDay(selectedDay, year);
         var todayDist = distanceForDay(todayDay, year);
 
@@ -4122,18 +4131,18 @@
         });
         if (orbSelectedId !== "today") {
           svg += '<g aria-hidden="true"><circle cx="' + todayX + '" cy="' + todayY + '" r="5" fill="none" stroke="var(--star)" stroke-width="2.5"/>' +
-            '<text x="' + todayX + '" y="' + (todayY - 12) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--star)">HOY</text></g>';
+            '<text x="' + todayX + '" y="' + (todayY - 12) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--star)">Hoy</text></g>';
         }
         svg += '<g aria-hidden="true"><line x1="' + selX + '" x2="' + selX + '" y1="' + selY + '" y2="' + (196 - plot.bottom) + '" stroke="var(--accent)" stroke-dasharray="3 3" stroke-width="1.5"/>' +
           '<circle cx="' + selX + '" cy="' + selY + '" r="7" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>' +
           '<text x="' + Math.min(Math.max(selX, 40), 320) + '" y="' + Math.max(12, selY - 14) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">' +
-          (orbSelectedId === "today" ? "HOY · Hoy" : (selectedMilestone ? selectedMilestone.label : "")) + "</text></g>";
+          (orbSelectedId === "today" ? "Hoy" : (selectedMilestone ? selectedMilestone.label : "")) + "</text></g>";
         months.forEach(function (t) {
           svg += '<text x="' + xForDay(t.day) + '" y="' + (196 - plot.bottom + 18) + '" text-anchor="middle" font-size="10" fill="var(--dim)">' + t.label + "</text>";
         });
         svg += "</svg>";
 
-        var chips = '<button type="button" class="chip" data-chip="today" aria-pressed="' + (orbSelectedId === "today") + '" aria-label="Elegir hoy en el panel orbital">● HOY · Hoy</button>';
+        var chips = '<button type="button" class="chip" data-chip="today" aria-pressed="' + (orbSelectedId === "today") + '" aria-label="Elegir hoy en el panel orbital">● Hoy</button>';
         milestones.forEach(function (m) {
           chips += '<button type="button" class="chip" data-chip="' + m.id + '" aria-pressed="' + (orbSelectedId === m.id) + '" aria-label="Elegir ' + m.label + ' en el panel orbital">' +
             m.label + ' <span class="chip-date">· ' + fmtOrbitalShort(m.day, year) + "</span></button>";
@@ -4154,7 +4163,7 @@
           : selectedDistance.toFixed(1).replace(".", ",");
 
         document.getElementById("orbital-card").innerHTML =
-          '<p class="hoy-label">Hoy · HOY</p>' +
+          '<p class="hoy-label">Hoy</p>' +
           '<p class="hoy-date">' + fmtOrbitalLong(todayDay, year) + " — día " + todayDay + " de " + year + "</p>" +
           '<p class="hoy-dist">Hoy la Tierra está a <strong>' + todayDist.toFixed(1).replace(".", ",") + ' millones de km</strong> del Sol. Este panel se calcula desde la fecha al abrir la página: solo necesita actualizarse más o menos una vez por día.</p>' +
           '<div class="curve-wrap">' + svg +
