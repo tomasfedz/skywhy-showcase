@@ -121,7 +121,7 @@
          saltar al actualizarse: temperaturas, pronóstico por hora y por
          día, métricas y distancias. Onest trae la función tnum; en el
          texto corrido quedan las cifras proporcionales de siempre. */
-      .hero-temp .big, .simple-hero-temp, .hero-meta, .hero-side, .place-sub,
+      .hero-temp .big, .simple-hero-temp, .hero-meta, .place-sub,
       .hour-chip .h-time, .hour-chip .h-temp, .hour-chip .h-pop,
       .day-date, .day-cond, .day-temps, .metric-sub, .hoy-dist,
       .chip .chip-date, .search-item-elev, .planet-sun-dist, .planet-sub,
@@ -311,8 +311,6 @@
         font-size: 0.95rem;
       }
       .hero-meta strong { color: var(--text); font-weight: 600; }
-      .hero-side { flex-shrink: 0; text-align: right; color: var(--dim); font-size: 0.92rem; padding-bottom: 4px; }
-      .hero-side p + p { margin-top: 6px; }
       .updated-row {
         display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px;
       }
@@ -1385,7 +1383,6 @@
       .simple-hero-temp .unit-sup { font-size: 2.2rem; font-weight: 400; color: var(--dim); vertical-align: top; }
       .simple-cond { font-size: 1.3rem; font-weight: 500; margin-top: 12px; }
       .simple-feels { color: var(--dim); margin-top: 6px; }
-      .simple-sun { color: var(--dim); font-size: 0.92rem; margin-top: 8px; }
       .simple-place { font-size: 1.3rem; font-weight: 600; }
 
       /* ============================================================
@@ -1695,6 +1692,79 @@
         .section-nav button { border-radius: 22px; padding: 7px 2px; }
       }
 
+      /* ---------- tarjeta del sol y la luna ----------
+         Amanecer y atardecer viven acá, con las tarjetas de
+         información, no flotando sueltos en el héroe: una tarjeta
+         ancha (ocupa las dos columnas de la grilla) con el arco del
+         recorrido del sol cruzando el horizonte — como la de
+         Samsung, pero con nuestro vidrio —, las horas bajo los
+         puntos donde el arco cruza el horizonte, y abajo la Luna
+         con su fase real. El tramo ya recorrido va en ámbar y el
+         punto marca dónde está el sol ahora (bajo el horizonte y
+         apagado si es de noche). */
+      .sun-card { grid-column: 1 / -1; }
+      .sun-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      }
+      .sun-daylength {
+        color: var(--dim); font-size: 0.88rem; white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .sun-daylength strong { color: var(--text); font-weight: 600; }
+      .sun-arc { display: block; width: 100%; height: auto; margin-top: 2px; }
+      .sun-arc-horizon {
+        stroke: color-mix(in srgb, var(--dim) 45%, transparent); stroke-width: 1;
+      }
+      .sun-arc-rest {
+        fill: none; stroke: color-mix(in srgb, var(--dim) 55%, transparent);
+        stroke-width: 2.5; stroke-linecap: round;
+      }
+      .sun-arc-done {
+        fill: none; stroke: var(--sun); stroke-width: 3; stroke-linecap: round;
+      }
+      .sun-dot-halo { fill: var(--sun); opacity: 0.22; }
+      .sun-dot { fill: var(--sun); stroke: var(--surface-solid); stroke-width: 2; }
+      .sun-dot.is-night { fill: var(--dim); }
+      /* Las horas caen bajo los cruces del arco con el horizonte
+         (17,5% y 82,5% del ancho): columnas del 35% centradas ahí. */
+      .sun-times { display: grid; grid-template-columns: 35% 30% 35%; margin-top: 2px; }
+      .sun-time { text-align: center; min-width: 0; }
+      .sun-time:last-child { grid-column: 3; }
+      .sun-time-label {
+        display: flex; align-items: center; justify-content: center; gap: 5px;
+        color: var(--dim); font-size: 0.82rem; font-weight: 600;
+      }
+      .sun-time-label svg { display: block; flex-shrink: 0; }
+      .sun-time-value {
+        font-size: 1.12rem; font-weight: 600; margin-top: 1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .sun-moon {
+        display: flex; align-items: center; gap: 14px;
+        margin-top: 16px; padding-top: 16px;
+        border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      }
+      /* Disco lunar opaco, igual que el del fondo vivo: la foto va
+         ampliada ~118% para que el disco llene el círculo. */
+      .sun-moon-img {
+        width: 46px; height: 46px; border-radius: 50%;
+        overflow: hidden; background: #040814; flex-shrink: 0;
+      }
+      .sun-moon-img img {
+        display: block; width: 118%; height: 118%; max-width: none;
+        margin: -9% 0 0 -9%; object-fit: cover;
+      }
+      .sun-moon-text { min-width: 0; }
+      .sun-moon-name { font-weight: 600; }
+      .sun-moon-sub {
+        color: var(--dim); font-size: 0.88rem; font-variant-numeric: tabular-nums;
+      }
+      .sun-moon-age {
+        margin-left: auto; text-align: right; flex-shrink: 0;
+        color: var(--dim); font-size: 0.82rem; white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -1790,11 +1860,6 @@
             <span class="big hero-display" id="hero-temp">37°</span>
             <p class="hero-cond" id="hero-cond">Cubierto</p>
             <p class="hero-feels" id="hero-feels">Sensación térmica 29°</p>
-          </div>
-          <div class="hero-side">
-            <p><span aria-hidden="true">🌅 </span><span id="hero-sunrise">7:24 AM</span></p>
-            <p><span aria-hidden="true">🌇 </span><span id="hero-sunset">4:59 PM</span></p>
-            <p id="hero-moon" hidden><span aria-hidden="true">🌙 </span><span id="hero-moon-text"></span></p>
           </div>
         </div>
         <div class="updated-row">
@@ -2947,20 +3012,91 @@
       }
       function capDow(dow) { return dow.charAt(0).toUpperCase() + dow.slice(1); }
 
+      /* Tarjeta ancha del sol y la luna, al final de la grilla de
+         métricas (la comparten SkyWhy y Simple): el arco del
+         recorrido del sol cruzando el horizonte, con amanecer y
+         atardecer bajo los cruces, el tramo ya recorrido en ámbar,
+         un punto donde está el sol ahora según la hora local del
+         lugar (SNAP.current.timeMin) y, abajo, la Luna con su fase
+         real. Antes estas horas flotaban sueltas en el héroe. */
+      function sunCardHTML() {
+        var d0 = SNAP.daily[0];
+        var rise = parseAmPm(d0.sunrise), set = parseAmPm(d0.sunset);
+        var valid = rise > 0 && set > rise;
+        var moonNow = moonPhaseFor(new Date());
+        /* Geometría del arco: un seno sobre el horizonte. p = 0 es
+           el amanecer y p = 1 el atardecer; fuera de ese rango el
+           arco sigue bajo el horizonte hasta salir por los bordes,
+           como en la tarjeta de Samsung. */
+        var horizon = 64, amp = 40, xRise = 56, xSet = 264;
+        function pt(p) {
+          return { x: xRise + p * (xSet - xRise), y: horizon - amp * Math.sin(Math.PI * p) };
+        }
+        function arcPath(p0, p1) {
+          var d = "", steps = Math.max(2, Math.round((p1 - p0) * 48));
+          for (var i = 0; i <= steps; i++) {
+            var q = pt(p0 + ((p1 - p0) * i) / steps);
+            d += (i === 0 ? "M" : "L") + q.x.toFixed(1) + "," + q.y.toFixed(1);
+          }
+          return d;
+        }
+        var pMin = -0.27, pMax = 1.27;
+        var p = valid ? (SNAP.current.timeMin - rise) / (set - rise) : null;
+        var svg = '<svg class="sun-arc" viewBox="0 0 320 96" aria-hidden="true">' +
+          '<line class="sun-arc-horizon" x1="0" y1="' + horizon + '" x2="320" y2="' + horizon + '"/>' +
+          '<path class="sun-arc-rest" d="' + arcPath(pMin, pMax) + '"/>';
+        if (p != null && p > 0) {
+          svg += '<path class="sun-arc-done" d="' + arcPath(0, Math.min(1, p)) + '"/>';
+        }
+        if (p != null) {
+          var dot = pt(Math.max(pMin, Math.min(pMax, p)));
+          var isNight = p < 0 || p > 1;
+          if (!isNight) {
+            svg += '<circle class="sun-dot-halo" cx="' + dot.x.toFixed(1) + '" cy="' + dot.y.toFixed(1) + '" r="11"/>';
+          }
+          svg += '<circle class="sun-dot' + (isNight ? " is-night" : "") + '" cx="' + dot.x.toFixed(1) +
+            '" cy="' + dot.y.toFixed(1) + '" r="6"/>';
+        }
+        svg += "</svg>";
+        var dayLength = "";
+        if (valid) {
+          var mins = set - rise;
+          dayLength = '<p class="sun-daylength"><strong>' + Math.floor(mins / 60) + " h " +
+            (mins % 60) + " min</strong> de luz</p>";
+        }
+        var sunriseIcon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M6.5 17.5a5.5 5.5 0 0 1 11 0Z" fill="var(--sun)"/>' +
+          '<g stroke="var(--sun)" stroke-width="1.8" stroke-linecap="round">' +
+          '<line x1="12" y1="4" x2="12" y2="7"/><line x1="5" y1="8" x2="6.8" y2="9.8"/>' +
+          '<line x1="19" y1="8" x2="17.2" y2="9.8"/></g>' +
+          '<line x1="3" y1="20.5" x2="21" y2="20.5" stroke="var(--dim)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+        var sunsetIcon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M7.5 17.5a4.5 4.5 0 0 1 9 0Z" fill="var(--sun)"/>' +
+          '<g stroke="var(--sun)" stroke-width="1.8" stroke-linecap="round">' +
+          '<line x1="12" y1="6.5" x2="12" y2="9"/><line x1="6" y1="9.5" x2="7.4" y2="11"/>' +
+          '<line x1="18" y1="9.5" x2="16.6" y2="11"/></g>' +
+          '<line x1="3" y1="20.5" x2="21" y2="20.5" stroke="var(--dim)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+        return '<div class="metric touch-card glass sun-card">' +
+          '<div class="sun-head"><p class="metric-label">Amanecer y atardecer</p>' + dayLength + "</div>" +
+          svg +
+          '<div class="sun-times">' +
+          '<div class="sun-time"><p class="sun-time-label">' + sunriseIcon + "Amanecer</p>" +
+          '<p class="sun-time-value">' + d0.sunrise + "</p></div>" +
+          '<div class="sun-time"><p class="sun-time-label">' + sunsetIcon + "Atardecer</p>" +
+          '<p class="sun-time-value">' + d0.sunset + "</p></div></div>" +
+          '<div class="sun-moon"><span class="sun-moon-img"><img src="' + moonNow.img + '" alt="" /></span>' +
+          '<div class="sun-moon-text"><p class="sun-moon-name">' + moonNow.name + "</p>" +
+          '<p class="sun-moon-sub">' + moonNow.illuminationPct + "% iluminada</p></div>" +
+          '<p class="sun-moon-age">edad ' + moonNow.ageDays.toFixed(1).replace(".", ",") + " días</p></div>" +
+          "</div>";
+      }
+
       function renderWeather() {
         var c = SNAP.current, d0 = SNAP.daily[0];
-        var moonNow = moonPhaseFor(new Date());
         /* --- SkyWhy hero --- */
         document.getElementById("hero-temp").innerHTML = Math.round(conv(c.tempF)) + '<span class="unit-sup">°' + unit + "</span>";
         document.getElementById("hero-cond").textContent = wmoIcon(c.code) + " " + wmoLabel(c.code);
         document.getElementById("hero-feels").textContent = "Sensación térmica " + fmtFull(c.feelsF) + " · Máx " + fmt(d0.hi) + " / Mín " + fmt(d0.lo);
-        document.getElementById("hero-sunrise").textContent = d0.sunrise;
-        document.getElementById("hero-sunset").textContent = d0.sunset;
-        var moonEl = document.getElementById("hero-moon");
-        if (isNightLike()) {
-          moonEl.hidden = false;
-          document.getElementById("hero-moon-text").textContent = moonNow.name + " · " + moonNow.illuminationPct + "% iluminada";
-        } else moonEl.hidden = true;
         document.getElementById("updated-line").textContent = LIVE
           ? "En vivo desde Open-Meteo · " + PLACE.timezone
           : "Foto del martes 17 de noviembre de 2026, 11:45 AM MST · Open-Meteo";
@@ -2981,7 +3117,7 @@
             (isImportant ? '<span class="metric-badge">Hoy importa</span>' : "") + "</div>" +
             '<button type="button" class="star-btn" data-explain="' + m.id + '" aria-haspopup="dialog" aria-expanded="false" aria-label="' + m.aria + '">*</button></div>' +
             '<p class="metric-value">' + m.value + '</p><p class="metric-sub">' + m.sub + "</p></div>";
-        }).join("");
+        }).join("") + sunCardHTML();
         var btns = document.querySelectorAll("[data-explain]");
         for (var i = 0; i < btns.length; i++) {
           btns[i].addEventListener("click", function () { openExplainer(this.getAttribute("data-explain"), this); });
@@ -3021,7 +3157,6 @@
         var root = document.getElementById("simple-root");
         if (!root) return;
         var c = SNAP.current, d0 = SNAP.daily[0];
-        var moonNow = moonPhaseFor(new Date());
         var html = "";
         html += '<div class="hero-top" style="margin-top:20px"><div>' +
           '<p class="simple-place"><span aria-hidden="true">📍 </span>' + escHtml(placeLabelOf(PLACE)) + "</p>" +
@@ -3032,8 +3167,6 @@
         html += '<p class="simple-hero-temp">' + Math.round(conv(c.tempF)) + '<span class="unit-sup">°' + unit + "</span></p>";
         html += '<p class="simple-cond"><span aria-hidden="true">' + wmoIcon(c.code) + " </span>" + wmoLabel(c.code) + "</p>";
         html += '<p class="simple-feels">Sensación térmica ' + fmtFull(c.feelsF) + " · Máx " + fmt(d0.hi) + " / Mín " + fmt(d0.lo) + "</p>";
-        html += '<p class="simple-sun"><span aria-hidden="true">🌅 </span>' + d0.sunrise + '<span aria-hidden="true"> · 🌇 </span>' + d0.sunset +
-          (isNightLike() ? '<span aria-hidden="true"> · 🌙 </span>' + moonNow.name + " · " + moonNow.illuminationPct + "% iluminada" : "") + "</p>";
         html += '<div class="updated-row"><p class="upd">' + (LIVE ? "En vivo desde Open-Meteo · " + escHtml(PLACE.timezone) : "Foto del martes 17 de noviembre de 2026, 11:45 AM MST · Open-Meteo") + '</p>' +
           '<button type="button" class="refresh-btn" data-action="refresh" aria-label="Actualizar el clima">↻ Actualizar</button></div>';
         var simpleImportantId = importantMetricId();
@@ -3044,6 +3177,7 @@
           simpleMetric("Viento", fmtWind(c.windMph), "desde el " + windDirLabel(c.windDir) + " · ráfagas " + fmtWind(c.gustsMph), "wind", simpleImportantId) +
           simpleMetric("Presión", Math.round(c.pressureMsl) + " hPa", Math.round(c.surfacePressure) + " hPa a esta elevación", "pressure", simpleImportantId) +
           simpleMetric("Índice UV (máx)", d0.uv.toFixed(1).replace(".", ","), "el pico de mediodía de hoy", "uv", simpleImportantId) +
+          sunCardHTML() +
           "</div></section>";
         html += '<section aria-label="Próximas 24 horas"><h2 class="section-title">Próximas 24 horas</h2>' +
           '<div class="hourly-strip" role="list" aria-label="Pronóstico por hora">' + hourlyStripHTML() + "</div></section>";
