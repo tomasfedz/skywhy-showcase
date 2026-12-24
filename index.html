@@ -175,8 +175,6 @@
         min-width: 0;
       }
       #city-input::placeholder { color: var(--dim); }
-      .showing-line { color: var(--dim); font-size: 0.82rem; margin-top: 7px; overflow-wrap: anywhere; }
-      .showing-line strong { color: var(--text); font-weight: 600; }
       .search-retry {
         margin-top: 8px;
         border: 1px solid var(--border);
@@ -217,15 +215,18 @@
       .search-item-sub { color: var(--dim); font-size: 0.88rem; display: block; }
       .search-loading, .search-empty { padding: 12px 14px; color: var(--dim); font-size: 0.92rem; }
       .search-status { color: var(--dim); font-size: 0.9rem; margin-top: 8px; min-height: 1.25em; }
+      .search-status:empty { display: none; }
       .search-status.error { color: var(--accent); font-weight: 600; }
       .reset-city {
         flex-shrink: 0;
         border: 1px solid var(--border);
         background: var(--surface);
         border-radius: 999px;
-        padding: 7px 14px;
-        font-size: 0.88rem; font-weight: 600;
+        padding: 7px 16px;
+        min-width: 54px;
+        font-size: 1.15rem; font-weight: 600; line-height: 1;
       }
+      .reset-city:disabled { opacity: 0.55; }
       .search-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .search-item-elev { color: var(--dim); font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
       .search-error { padding: 12px 14px; font-size: 0.92rem; font-weight: 500; }
@@ -1069,7 +1070,6 @@
         transition: color 300ms ease;
       }
       .mode-toggle button[aria-pressed="true"] { color: var(--bg); }
-      .mode-caption { text-align: center; color: var(--dim); font-size: 0.8rem; margin-top: 8px; }
       @media (prefers-reduced-motion: reduce) { .mode-pill { transition: none; } }
 
       /* ---------- tarjetas que reaccionan al tacto ---------- */
@@ -1467,7 +1467,6 @@
       .hour-chip { border-radius: 20px; padding: 14px 8px; }
       .nav-card { padding: 18px 20px; margin-top: 20px; }
       .planet-card, .galaxy-card, .counter-card, .ladder-summary { padding: 20px; }
-      .mode-caption { margin-top: 10px; }
       footer { margin-top: 56px; padding-top: 20px; gap: 10px; border-top-color: color-mix(in srgb, var(--border) 60%, transparent); }
 
       /* --- el material: vidrio líquido SkyWhy --- */
@@ -1868,7 +1867,6 @@
         <button type="button" id="mode-simple-btn" aria-pressed="false" aria-label="Modo Simple: solo el clima actual">Simple</button>
         <button type="button" id="mode-skywhy-btn" aria-pressed="true" aria-label="Modo SkyWhy: el clima con explicaciones y el Sistema Solar"><span aria-hidden="true">✦ </span>SkyWhy</button>
       </div>
-      <p class="mode-caption" id="mode-caption" aria-live="polite">El clima y el porqué: explicaciones, el cielo, el panel orbital y el Sistema Solar.</p>
 
       <!-- City search: geocodificación gratuita de Open-Meteo; al elegir
            una ciudad se recarga todo el clima en vivo para ese lugar.
@@ -1884,9 +1882,8 @@
             <input type="text" id="city-input" placeholder="Buscá una ciudad — probá Boise, Denver, Buenos Aires…" autocomplete="off" aria-label="Buscar una ciudad para ver su clima en vivo" />
             <div class="search-results" id="search-results" hidden></div>
           </div>
-          <button type="button" class="reset-city" id="reset-city" hidden aria-label="Volver a Rexburg, Idaho">⌂ Rexburg</button>
+          <button type="button" class="reset-city" id="reset-city" aria-label="Ir a mi ubicación actual" title="Mi ubicación actual">⌂</button>
         </div>
-        <p class="showing-line" id="showing-line">Mostrando el clima de <strong>Rexburg, Idaho, Estados Unidos</strong> (por defecto)</p>
         <p class="search-status" id="search-status" aria-live="polite"></p>
       </div>
 
@@ -3590,9 +3587,6 @@
         document.body.classList.toggle("mode-skywhy", m === "skywhy");
         document.getElementById("mode-simple-btn").setAttribute("aria-pressed", m === "simple" ? "true" : "false");
         document.getElementById("mode-skywhy-btn").setAttribute("aria-pressed", m === "skywhy" ? "true" : "false");
-        document.getElementById("mode-caption").textContent = m === "simple"
-          ? "Solo el clima actual — limpio y directo, como la app de Samsung."
-          : "El clima y el porqué: explicaciones, el cielo, el panel orbital y el Sistema Solar.";
         document.getElementById("mode-skywhy").hidden = m !== "skywhy";
         document.getElementById("mode-simple").hidden = m !== "simple";
         if (!document.getElementById("sheet").hidden) closeExplainer();
@@ -3627,8 +3621,6 @@
       }
       function renderPlaceChrome() {
         document.getElementById("place-name").textContent = PLACE.name + (PLACE.region ? ", " + PLACE.region : "");
-        document.getElementById("reset-city").hidden = !LIVE;
-        document.getElementById("showing-line").innerHTML = "Mostrando el clima de <strong>" + escHtml(placeLabelOf(PLACE)) + "</strong>" + (LIVE ? "" : " (por defecto)");
         document.getElementById("place-sub").textContent = fmtElevOf(PLACE) + " · " + PLACE.timezone;
         if (LIVE) {
           document.getElementById("footer-data").innerHTML = "Datos del clima: <a href=\"https://open-meteo.com\" target=\"_blank\" rel=\"noopener\">Open-Meteo.com</a> (CC BY 4.0), cargados en vivo para " + escHtml(PLACE.name) + " (" + escHtml(PLACE.timezone) + "). Si la conexión falla al abrir, la página muestra en su lugar la foto guardada de Rexburg del 17 de noviembre de 2026, 11:45 AM, con su fecha.";
@@ -3798,7 +3790,7 @@
           endWeatherLoading();
           applyWeather(res.data, res.place, true);
           saveCity(res.place);
-          setSearchStatus("Clima de " + res.place.name + " en vivo, actualizado recién desde Open-Meteo.");
+          setSearchStatus("");
         }).catch(function () {
           setSearchStatus("No se pudo cargar el clima de " + city.name + ". Volvemos a Rexburg…", true);
           fetchCityWeather(REXBURG_PLACE).then(function (res) {
@@ -3898,22 +3890,72 @@
       document.addEventListener("click", function (e) {
         if (!e.target.closest || !e.target.closest(".city-search")) closeResults();
       });
-      document.getElementById("reset-city").addEventListener("click", function () {
-        clearSavedCity();
-        cityInputEl.value = "";
-        lastResults = null; lastResultsHTML = ""; lastQuery = "";
-        closeResults();
-        setSearchStatus("Cargando clima de Rexburg…");
-        beginWeatherLoading();
-        fetchCityWeather(REXBURG_PLACE).then(function (res) {
-          endWeatherLoading();
-          applyWeather(res.data, res.place, true);
-          setSearchStatus("De vuelta en Rexburg, la ciudad por defecto — clima en vivo.");
-        }).catch(function () {
-          endWeatherLoading();
-          applyWeather(BAKED_SNAP, REXBURG_PLACE, false);
-          setSearchStatus("De vuelta en Rexburg. Sin conexión: mostramos la foto guardada del 17 de noviembre de 2026.", true);
+      /* ---------- casita: ir a la ubicación actual ----------
+         Al tocarla, el navegador pide permiso y, si lo da, se carga
+         el clima en vivo de donde está el visitante (el nombre del
+         lugar sale de la geocodificación inversa gratuita de
+         BigDataCloud; si eso falla, se muestra «Tu ubicación» y el
+         clima se carga igual). Si no hay permiso o algo falla, se
+         avisa y la página se queda en la ciudad que estaba mostrando.
+         No se guarda como ciudad elegida: al abrir, la inicial sigue
+         siendo Rexburg (o la ciudad guardada del buscador). */
+      var locating = false;
+      function reverseGeocodeName(lat, lon) {
+        var url = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat +
+          "&longitude=" + lon + "&localityLanguage=es";
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error("reverse geocode " + r.status);
+          return r.json();
+        }).then(function (d) {
+          var name = d.city || d.locality || "";
+          if (!name) return null;
+          return { name: name, region: d.principalSubdivision || "", country: d.countryName || "" };
+        }).catch(function () { return null; });
+      }
+      function loadCurrentLocationWeather(lat, lon) {
+        reverseGeocodeName(lat, lon).then(function (named) {
+          var city = {
+            name: named ? named.name : "Tu ubicación",
+            region: named ? named.region : "",
+            country: named ? named.country : "",
+            lat: lat, lon: lon, elevationM: 0
+          };
+          closeResults();
+          cityInputEl.value = "";
+          lastResults = null; lastResultsHTML = ""; lastQuery = "";
+          setSearchStatus("Cargando el clima de tu ubicación…");
+          beginWeatherLoading();
+          fetchCityWeather(city).then(function (res) {
+            endWeatherLoading();
+            applyWeather(res.data, res.place, true);
+            setSearchStatus("");
+          }).catch(function () {
+            endWeatherLoading();
+            setSearchStatus("Encontramos tu ubicación, che, pero no pudimos cargar su clima. Seguís viendo el de " + PLACE.name + ".", true);
+          });
         });
+      }
+      document.getElementById("reset-city").addEventListener("click", function () {
+        if (locating) return;
+        if (!navigator.geolocation) {
+          setSearchStatus("Che, este navegador no deja usar tu ubicación. Seguís viendo el clima de " + PLACE.name + ".", true);
+          return;
+        }
+        locating = true;
+        var btn = this;
+        btn.disabled = true;
+        setSearchStatus("Buscando tu ubicación…");
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          locating = false;
+          btn.disabled = false;
+          loadCurrentLocationWeather(pos.coords.latitude, pos.coords.longitude);
+        }, function (err) {
+          locating = false;
+          btn.disabled = false;
+          setSearchStatus(err && err.code === 1
+            ? "No nos diste permiso para ver tu ubicación, che. Seguís viendo el clima de " + PLACE.name + "; si querés, buscala en el buscador."
+            : "No pudimos encontrar tu ubicación, che. Seguís viendo el clima de " + PLACE.name + ".", true);
+        }, { timeout: 10000, maximumAge: 600000 });
       });
       /* Carga inicial: al abrir, la página pide el clima en vivo sola —
          la ciudad guardada si hay una, y si no, Rexburg — igual que si
@@ -3929,7 +3971,7 @@
         fetchCityWeather(target).then(function (res) {
           endWeatherLoading();
           applyWeather(res.data, res.place, true);
-          setSearchStatus("Clima de " + res.place.name + " en vivo, actualizado recién desde Open-Meteo.");
+          setSearchStatus("");
         }).catch(function () {
           endWeatherLoading();
           setSearchStatus(hasSaved
