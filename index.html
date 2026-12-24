@@ -123,7 +123,7 @@
          texto corrido quedan las cifras proporcionales de siempre. */
       .hero-temp .big, .simple-hero-temp, .hero-meta, .place-sub,
       .hour-chip .h-time, .hour-chip .h-temp, .hour-chip .h-pop,
-      .day-date, .day-cond, .day-temps, .metric-sub, .hoy-dist,
+      .day-date, .day-cond, .day-lo-temp, .day-hi-temp, .metric-sub, .hoy-dist,
       .chip .chip-date, .search-item-elev, .planet-sun-dist, .planet-sub,
       .stat-sub, .fact-row .f-value, .updated-row .upd {
         font-variant-numeric: tabular-nums;
@@ -328,7 +328,7 @@
 
       /* ---------- sections ---------- */
       section { margin-top: 34px; }
-      .section-title { font-size: 1.3rem; font-weight: 700; }
+      .section-title { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.018em; }
       .section-sub { color: var(--dim); font-size: 0.93rem; margin-top: 4px; }
 
       /* ---------- metric cards ---------- */
@@ -406,42 +406,48 @@
         border-radius: var(--radius);
         padding: 12px 8px;
       }
-      .hour-chip .h-time { font-size: 0.78rem; font-weight: 500; color: var(--dim); }
-      .hour-chip .h-icon { font-size: 1.05rem; margin-top: 6px; line-height: 1.2; }
-      .hour-chip .h-temp { font-family: var(--font); font-size: 1rem; font-weight: 600; margin-top: 4px; }
-      .hour-chip .h-pop { font-size: 0.78rem; color: var(--frost); margin-top: 4px; }
+      .hour-chip .h-time { font-size: 0.75rem; line-height: 1rem; font-weight: 500; color: var(--dim); }
+      .hour-chip .h-icon { font-size: 1rem; margin-top: 8px; line-height: 1.5rem; }
+      .hour-chip .h-temp { font-family: var(--font); font-size: 1rem; line-height: 1.5rem; font-weight: 600; margin-top: 6px; }
+      .hour-chip .h-pop { font-size: 0.75rem; line-height: 1rem; color: var(--frost); margin-top: 6px; }
       /* Los chips de la tira no proyectan sombra externa: la tira
          scrollea (overflow-x) y recortaría las sombras en una banda
          gris de bordes duros. El vidrio y el borde ya leen como
          tarjetas y no queda nada que recortar. */
       .hourly-strip .hour-chip { box-shadow: none !important; }
 
-      /* ---------- daily: lista dividida en una sola tarjeta ---------- */
+      /* ---------- daily: lista dividida en una sola tarjeta ----------
+         Fila en dos renglones, como el prototipo: arriba día y
+         fecha a la izquierda, ícono y condición; abajo la barra de
+         rango ancha con la mínima a la izquierda y la máxima a la
+         derecha (ver .day-range más abajo). */
       .daily {
-        margin-top: 14px;
+        margin-top: 16px;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         overflow: hidden;
       }
-      .day-row {
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
+      .day-row { padding: 16px 20px; }
       .day-row + .day-row { border-top: 1px solid var(--border); }
+      .day-row.is-today { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+      .day-top { display: flex; align-items: center; gap: 12px; }
       .day-when { width: 86px; flex-shrink: 0; }
-      .day-name { font-weight: 600; font-size: 0.92rem; display: block; }
-      .day-date { color: var(--dim); font-size: 0.8rem; display: block; }
-      .day-icon { width: 28px; text-align: center; font-size: 1.15rem; flex-shrink: 0; }
-      .day-cond { flex: 1; min-width: 0; color: var(--dim); font-size: 0.92rem; }
-      .day-temps { font-family: var(--font); font-size: 0.92rem; white-space: nowrap; flex-shrink: 0; }
-      .day-temps .day-hi { font-weight: 600; }
-      .day-temps .day-lo { color: var(--dim); }
-      @media (max-width: 420px) {
-        .day-when { width: 70px; }
-        .day-cond { font-size: 0.85rem; }
+      .day-name { font-weight: 600; font-size: 0.875rem; display: block; }
+      .day-date { color: var(--dim); font-size: 0.75rem; display: block; }
+      .day-icon { width: 28px; text-align: center; font-size: 1.125rem; flex-shrink: 0; }
+      .day-cond { flex: 1; min-width: 0; color: var(--dim); font-size: 0.875rem; }
+      .day-bar-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+      .day-lo-temp, .day-hi-temp {
+        min-width: 36px; flex-shrink: 0;
+        font-family: var(--font); font-size: 0.875rem; white-space: nowrap;
+      }
+      .day-lo-temp { text-align: right; color: var(--dim); }
+      .day-hi-temp { font-weight: 600; }
+      @media (max-width: 360px) {
+        .day-row { padding: 14px 16px; }
+        .day-when { width: 78px; }
+        .day-cond { font-size: 0.8125rem; }
       }
 
       /* ---------- ribbons ---------- */
@@ -1226,62 +1232,74 @@
       }
       .simple-metric-head .metric-badge { margin-top: 0; flex-shrink: 0; }
 
-      /* Tira de 24 horas: curva suave de temperatura en su propio
-         carril, arriba de los chips, con un punto sobre el centro de
-         cada chip y el de «Ahora» en ámbar. Sin relleno bajo la
-         curva: el relleno plano anterior se leía como un rectángulo
-         grisáceo detrás de los chips, y como el SVG heredaba el
-         max-width: 100% global, al scrollear la tira ese panel
-         terminaba de golpe a mitad de pantalla y la línea asomaba
-         desprolija entre los huecos. Ahora la curva va en flujo,
-         con el ancho exacto de la fila de chips (max-width: none),
-         y solo lleva un halo suave del mismo trazo para que se lea
-         sobre el cielo sin banda detrás. */
+      /* Tira de 24 horas, como el prototipo: curva suave de
+         temperatura en ámbar en su propio carril arriba de los
+         chips, con un punto anillado sobre el centro de cada chip
+         y el de «Ahora» sólido y más grande. El relleno bajo la
+         curva es un degradé ámbar que se desvanece hacia abajo
+         dentro del carril: nunca un panel plano detrás de los
+         chips (eso se leía como un rectángulo grisáceo que cortaba
+         de golpe al scrollear). La curva va en flujo, con el ancho
+         exacto de la fila de chips (max-width: none), así acompaña
+         el scroll sin desalinearse. */
       .hourly-curve {
         display: block;
         max-width: none;
-        height: 34px;
+        height: 52px;
         margin-bottom: 4px;
         overflow: visible;
         pointer-events: none;
       }
-      .hourly-curve-halo {
-        fill: none; stroke: var(--sky); stroke-width: 7;
-        stroke-linecap: round; stroke-linejoin: round; opacity: 0.13;
-      }
       .hourly-curve-line {
-        fill: none; stroke: var(--sky); stroke-width: 2.5;
-        stroke-linecap: round; stroke-linejoin: round; opacity: 0.95;
+        fill: none; stroke: var(--accent); stroke-width: 2.5;
+        stroke-linecap: round; stroke-linejoin: round; opacity: 0.85;
       }
-      .hourly-curve-dot { fill: var(--sky); opacity: 0.5; }
-      .hourly-curve-now { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 1.8; }
+      .hourly-curve-dot {
+        fill: var(--surface-solid); stroke: var(--accent); stroke-width: 1.8;
+      }
+      .hourly-curve-now { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 2; }
       .hour-chip { position: relative; }
+      /* Chips en cápsula, como el prototipo (radio 28 sobre 68 de
+         ancho); la tarjeta de los 7 días comparte el radio. */
+      body.mode-skywhy .hour-chip { border-radius: 28px; }
+      body.mode-skywhy .daily { border-radius: 28px; }
       .hour-chip.is-now {
         border: 2px solid var(--accent);
         background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
       }
-      .hour-chip.is-now .h-time { color: var(--accent); font-weight: 700; }
-      .hour-chip.is-now .h-temp { font-size: 1.08rem; }
+      .hour-chip.is-now .h-time {
+        display: inline-flex; align-items: center; gap: 4px;
+        color: var(--accent); font-weight: 700;
+      }
+      .h-now-dot {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: var(--accent); flex-shrink: 0;
+        animation: h-now-pulse 2s ease-in-out infinite;
+      }
+      @keyframes h-now-pulse { 50% { opacity: 0.5; } }
+      @media (prefers-reduced-motion: reduce) {
+        .h-now-dot { animation: none; }
+      }
 
-      /* Pronóstico de 7 días: barra de rango mínima–máxima de cada
-         día, escalada contra la semana entera (la mínima más baja y
-         la máxima más alta de los 7 días), además de los números. */
-      .day-mid { flex: 1; min-width: 0; }
+      /* Pronóstico de 7 días: barra de rango mínima–máxima ancha
+         en su propio renglón, escalada contra la semana entera (la
+         mínima más baja y la máxima más alta de los 7 días) y
+         coloreada por temperatura, como el prototipo. Hoy lleva
+         además el punto de la temperatura actual sobre la barra. */
       .day-range {
-        position: relative; height: 6px; margin-top: 7px;
+        position: relative; flex: 1; min-width: 0; height: 7px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--border) 65%, transparent);
+        background: color-mix(in srgb, var(--dim) 18%, transparent);
       }
       .day-range-fill {
         position: absolute; top: 0; bottom: 0; min-width: 10px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #38bdf8 0%, #818cf8 45%, #f59e0b 100%);
       }
-      @media (max-width: 480px) {
-        .day-row { padding: 12px 14px; gap: 9px; }
-        .day-when { width: 76px; }
-        .day-name { font-size: 0.88rem; white-space: nowrap; }
-        .day-icon { width: 24px; }
+      .day-now-dot {
+        position: absolute; top: 50%; width: 12px; height: 12px;
+        border-radius: 50%; border: 2px solid #ffffff;
+        box-shadow: 0 1px 4px rgba(4, 10, 28, 0.35);
+        transform: translate(-50%, -50%);
       }
 
       /* Entrada al Sistema Solar: foto de la Vía Láctea con velo
@@ -1416,7 +1434,19 @@
       :root { --border: #d6e0f4; --radius: 20px; }
       main { padding-top: 28px; padding-bottom: 64px; }
       section { margin-top: 48px; }
-      .section-title { font-size: 1.42rem; letter-spacing: -0.015em; }
+      /* Títulos de sección como el prototipo: 1.25rem semibold con
+         la marquita ámbar a la izquierda (solo SkyWhy; en Simple
+         queda el título pelado, igual que allá). */
+      .section-title { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.018em; }
+      body.mode-skywhy .section-title { position: relative; padding-left: 0.85rem; }
+      body.mode-skywhy .section-title::before {
+        content: "";
+        position: absolute; left: 0; top: 0.18em;
+        width: 3px; height: 1.05em; border-radius: 999px;
+        background: linear-gradient(180deg, var(--accent),
+          color-mix(in srgb, var(--accent) 18%, transparent));
+        opacity: 0.9;
+      }
       .section-sub { margin-top: 6px; line-height: 1.55; }
       .hero { margin-top: 30px; }
       .hero-temp { margin-top: 16px; }
@@ -1426,13 +1456,12 @@
       .city-search { margin-top: 24px; }
       #city-input { padding: 13px 18px; /* font-size sigue en 16px: sin zoom en iOS */ }
       .metrics, .ribbons, .planet-list, .stat-grid, .fact-grid { gap: 16px; }
-      .metrics, .daily, .ribbons, .orbital-card, .planet-list { margin-top: 18px; }
+      .metrics, .ribbons, .orbital-card, .planet-list { margin-top: 18px; }
       .metric, .stat-card { padding: 18px 20px; }
       .ribbon { padding: 20px 22px; }
       .ribbon p { margin-top: 8px; line-height: 1.6; }
       .orbital-card, .tilt-card { padding: 22px; }
       .tilt-card { margin-top: 16px; }
-      .day-row { padding: 14px 18px; }
       .day-row + .day-row { border-top-color: color-mix(in srgb, var(--border) 55%, transparent); }
       .hourly-strip { padding-top: 12px; padding-bottom: 14px; }
       .hour-chip { border-radius: 20px; padding: 14px 8px; }
@@ -2967,36 +2996,47 @@
         }
         return d;
       }
-      function hourlyStripHTML() {
+      function hourlyStripHTML(idSuffix) {
         var c = SNAP.current;
         /* El primer chip es AHORA (temperatura y condición actuales,
-           destacado); después vienen las próximas 24 horas. La curva
-           une los 25 puntos en el carril de arriba, cada punto sobre
-           el centro de su chip: pitch = ancho del chip (68) + gap de
-           la fila (10), el mismo que usa .hourly-chips en CSS. Sin
-           relleno bajo la curva, para que no quede ningún panel
-           plano detrás de los chips. */
+           destacado, con su puntito ámbar); después vienen las
+           próximas 24 horas. La curva ámbar une los 25 puntos en el
+           carril de arriba (52 de alto, como el prototipo), cada
+           punto anillado sobre el centro de su chip: pitch = ancho
+           del chip (68) + gap de la fila (10), el mismo que usa
+           .hourly-chips en CSS. El degradé del relleno lleva id
+           propio por modo (SkyWhy/Simple conviven en el DOM y un id
+           repetido podría resolver contra el contenedor oculto). */
         var temps = [c.tempF].concat(SNAP.hourly.map(function (h) { return h.F; }));
-        var tMin = Math.min.apply(null, temps), tMax = Math.max.apply(null, temps);
-        var span = Math.max(4, tMax - tMin);
-        var pitch = 78, chipW = 68;
+        var tMin = Math.min.apply(null, temps) - 2, tMax = Math.max.apply(null, temps) + 2;
+        var span = Math.max(1, tMax - tMin);
+        var pitch = 78, chipW = 68, chartH = 52;
         var width = temps.length * pitch - (pitch - chipW);
         var pts = temps.map(function (t, i) {
-          return { x: i * pitch + chipW / 2, y: 28 - ((t - tMin) / span) * 22 };
+          return { x: i * pitch + chipW / 2, y: 10 + ((tMax - t) / span) * (chartH - 20) };
         });
         var line = smoothCurvePath(pts);
+        var area = line + " L" + pts[pts.length - 1].x + "," + chartH + " L" + pts[0].x + "," + chartH + " Z";
+        var gradId = "hourly-curve-fade-" + (idSuffix || "main");
         var dots = pts.slice(1).map(function (p) {
-          return '<circle class="hourly-curve-dot" cx="' + p.x + '" cy="' + p.y.toFixed(1) + '" r="2"/>';
+          return '<circle class="hourly-curve-dot" cx="' + p.x + '" cy="' + p.y.toFixed(1) + '" r="3"/>';
         }).join("");
-        var curve = '<svg class="hourly-curve" width="' + width + '" height="34" viewBox="0 0 ' + width + ' 34" aria-hidden="true">' +
-          '<path class="hourly-curve-halo" d="' + line + '"/>' +
+        var curve = '<svg class="hourly-curve" width="' + width + '" height="' + chartH + '" viewBox="0 0 ' + width + " " + chartH + '" aria-hidden="true">' +
+          '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="var(--accent)" stop-opacity="0.16"/>' +
+          '<stop offset="70%" stop-color="var(--accent)" stop-opacity="0.04"/>' +
+          '<stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>' +
+          "</linearGradient></defs>" +
+          '<path d="' + area + '" fill="url(#' + gradId + ')"/>' +
           '<path class="hourly-curve-line" d="' + line + '"/>' + dots +
-          '<circle class="hourly-curve-now" cx="' + pts[0].x + '" cy="' + pts[0].y.toFixed(1) + '" r="3.6"/></svg>';
+          '<circle class="hourly-curve-now" cx="' + pts[0].x + '" cy="' + pts[0].y.toFixed(1) + '" r="5"/></svg>';
+        var nowPop = SNAP.hourly.length && SNAP.hourly[0].pop != null
+          ? Math.round(SNAP.hourly[0].pop) + "%" : "—";
         var nowChip = '<div class="hour-chip touch-card glass is-now" role="listitem" aria-label="Ahora: ' + fmtFull(c.tempF) + ", " + wmoLabel(c.code) + '">' +
-          '<span class="h-time">Ahora</span>' +
+          '<span class="h-time"><span class="h-now-dot" aria-hidden="true"></span>Ahora</span>' +
           '<span class="h-icon" aria-hidden="true">' + wmoIcon(c.code) + "</span>" +
           '<span class="h-temp">' + fmt(c.tempF) + "</span>" +
-          '<span class="h-pop">—</span></div>';
+          '<span class="h-pop">' + nowPop + "</span></div>";
         return '<div class="hourly-track">' + curve + '<div class="hourly-chips">' + nowChip + SNAP.hourly.map(function (h) {
           return '<div class="hour-chip touch-card glass" role="listitem">' +
             '<span class="h-time">' + h.label + "</span>" +
@@ -3005,23 +3045,58 @@
             '<span class="h-pop">' + (h.pop != null ? Math.round(h.pop) + "%" : "—") + "</span></div>";
         }).join("") + "</div></div>";
       }
+      /* Color por temperatura (°F) de la barra de rango, la misma
+         escala del prototipo: celeste en frío, verde templado,
+         amarillo/rojo en calor. */
+      function tempColor(tempF) {
+        var stops = [
+          [-10, [96, 165, 250]], [32, [56, 189, 248]], [50, [45, 212, 191]],
+          [68, [163, 230, 53]], [82, [250, 204, 21]], [95, [251, 146, 60]],
+          [110, [239, 68, 68]]
+        ];
+        if (tempF <= stops[0][0]) return "rgb(" + stops[0][1].join(",") + ")";
+        var last = stops[stops.length - 1];
+        if (tempF >= last[0]) return "rgb(" + last[1].join(",") + ")";
+        for (var i = 1; i < stops.length; i++) {
+          if (tempF > stops[i][0]) continue;
+          var lo = stops[i - 1], hi = stops[i];
+          var t = (tempF - lo[0]) / (hi[0] - lo[0]);
+          var rgb = lo[1].map(function (v, k) { return Math.round(v + (hi[1][k] - v) * t); });
+          return "rgb(" + rgb.join(",") + ")";
+        }
+        return "rgb(" + last[1].join(",") + ")";
+      }
       function dailyListHTML() {
-        /* Barra de rango de cada día escalada contra la semana
-           entera: el extremo izquierdo de la pista es la mínima más
-           baja de los 7 días y el derecho, la máxima más alta. */
+        /* Fila en dos renglones, como el prototipo: día y fecha a
+           la izquierda, ícono y condición arriba; abajo la barra
+           de rango ancha escalada contra la semana entera (el
+           extremo izquierdo de la pista es la mínima más baja de
+           los 7 días y el derecho, la máxima más alta), con la
+           mínima a la izquierda y la máxima a la derecha. Hoy va
+           destacado y lleva el punto de la temperatura actual. */
         var weekLo = Math.min.apply(null, SNAP.daily.map(function (d) { return d.lo; }));
         var weekHi = Math.max.apply(null, SNAP.daily.map(function (d) { return d.hi; }));
         var weekSpan = Math.max(1, weekHi - weekLo);
+        function pct(tempF) { return ((tempF - weekLo) / weekSpan) * 100; }
         return SNAP.daily.map(function (d, i) {
-          var left = ((d.lo - weekLo) / weekSpan) * 100;
-          var width = Math.max(4, ((d.hi - d.lo) / weekSpan) * 100);
+          var left = pct(d.lo);
+          var width = Math.max(3, pct(d.hi) - pct(d.lo));
           if (left + width > 100) width = 100 - left;
-          return '<div class="day-row">' +
+          var nowDot = i === 0
+            ? '<span class="day-now-dot" style="left:' +
+              Math.min(100, Math.max(0, pct(SNAP.current.tempF))).toFixed(1) +
+              "%;background:" + tempColor(SNAP.current.tempF) + '"></span>'
+            : "";
+          return '<div class="day-row' + (i === 0 ? " is-today" : "") + '">' +
+            '<div class="day-top">' +
             '<div class="day-when"><span class="day-name">' + (i === 0 ? "Hoy" : capDow(d.dow)) + '</span><span class="day-date">' + d.date + "</span></div>" +
             '<div class="day-icon" aria-hidden="true">' + wmoIcon(d.code) + "</div>" +
-            '<div class="day-mid"><div class="day-cond">' + wmoLabel(d.code) + (d.pop > 0 ? " · " + Math.round(d.pop) + "% precip" : "") + "</div>" +
-            '<div class="day-range" aria-hidden="true"><span class="day-range-fill" style="left:' + left.toFixed(1) + "%;width:" + width.toFixed(1) + '%"></span></div></div>' +
-            '<div class="day-temps"><span class="day-hi">' + fmt(d.hi) + '</span> <span class="day-lo">/ ' + fmt(d.lo) + "</span></div></div>";
+            '<div class="day-cond">' + wmoLabel(d.code) + (d.pop > 0 ? " · " + Math.round(d.pop) + "% precip" : "") + "</div></div>" +
+            '<div class="day-bar-row"><span class="day-lo-temp">' + fmt(d.lo) + "</span>" +
+            '<div class="day-range" aria-hidden="true"><span class="day-range-fill" style="left:' + left.toFixed(1) +
+            "%;width:" + width.toFixed(1) + "%;background:linear-gradient(90deg," +
+            tempColor(d.lo) + "," + tempColor(d.hi) + ')"></span>' + nowDot + "</div>" +
+            '<span class="day-hi-temp">' + fmt(d.hi) + "</span></div></div>";
         }).join("");
       }
       /* La tarjeta de métrica que importa hoy, según las condiciones:
@@ -3179,7 +3254,7 @@
         for (var i = 0; i < btns.length; i++) {
           btns[i].addEventListener("click", function () { openExplainer(this.getAttribute("data-explain"), this); });
         }
-        document.getElementById("hourly-strip").innerHTML = hourlyStripHTML();
+        document.getElementById("hourly-strip").innerHTML = hourlyStripHTML("skywhy");
         document.getElementById("daily").innerHTML = dailyListHTML();
         renderSimple();
       }
@@ -3237,7 +3312,7 @@
           sunCardHTML() +
           "</div></section>";
         html += '<section aria-label="Próximas 24 horas"><h2 class="section-title">Próximas 24 horas</h2>' +
-          '<div class="hourly-strip" role="list" aria-label="Pronóstico por hora">' + hourlyStripHTML() + "</div></section>";
+          '<div class="hourly-strip" role="list" aria-label="Pronóstico por hora">' + hourlyStripHTML("simple") + "</div></section>";
         html += '<section aria-label="Pronóstico de 7 días"><h2 class="section-title">Pronóstico de 7 días</h2>' +
           '<div class="daily glass">' + dailyListHTML() + "</div></section>";
         html += '<footer><p>Datos del clima: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). No usés esta página para decisiones de seguridad: consultá <a href="https://www.weather.gov" target="_blank" rel="noopener">weather.gov</a> para pronósticos y alertas oficiales.</p></footer>';
