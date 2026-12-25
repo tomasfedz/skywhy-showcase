@@ -4,8 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
     <title>SkyWhy</title>
+    <!-- PWA liviana (sin service worker por ahora): el manifest y los
+         íconos viven junto a este archivo en GitHub Pages; rutas
+         relativas para que anden bajo /skywhy-showcase/ y en un
+         dominio propio futuro. En la vista previa de Muse esos
+         archivos no existen y el 404 no rompe nada. -->
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#0b1e3a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SkyWhy" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -471,7 +482,10 @@
          etiqueta «Hoy importa». */
       button.ribbon { width: 100%; text-align: left; font: inherit; color: inherit; display: block; }
       .ribbon .ribbon-cta {
-        display: block; margin-top: 8px;
+        display: block; margin-top: 2px;
+        padding: 10px 0; min-height: 44px;
+        background: none; border: 0; cursor: pointer;
+        font: inherit; text-align: left;
         color: var(--accent); font-weight: 600; font-size: 0.92rem;
       }
       .ribbon-highlight { border-color: var(--frost); border-width: 1.5px; }
@@ -569,6 +583,38 @@
         gap: 6px;
       }
       footer a { color: var(--sky); }
+      /* Entrada discreta de instalación (PWA liviana): un renglón más
+         del footer, sin banner. Solo aparece cuando el navegador
+         ofrece instalar (Chromium) o en Safari de iOS; ya instalada
+         o sin soporte, queda oculta. */
+      .install-row { margin: 0; }
+      .install-row[hidden] { display: none; }
+      .install-btn {
+        font: inherit;
+        font-weight: 600;
+        color: var(--sky);
+        background: none;
+        border: 0;
+        padding: 10px 2px;
+        margin: -10px -2px;
+        min-height: 44px;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .install-btn:focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+      .sheet .install-steps {
+        margin: 12px 0 0;
+        padding-left: 1.4em;
+        display: grid;
+        gap: 8px;
+        font-size: 0.97rem;
+      }
+      .sheet .install-steps strong { color: var(--text); }
 
       /* ---------- living background: AI sky photo + real moon + particles ---------- */
       .weather-photo {
@@ -1791,13 +1837,44 @@
          apagado si es de noche). */
       .sun-card { grid-column: 1 / -1; }
       .sun-head {
-        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
       }
+      .sun-head-text { min-width: 0; }
       .sun-daylength {
-        color: var(--dim); font-size: 0.88rem; white-space: nowrap;
+        color: var(--dim); font-size: 0.88rem; white-space: nowrap; margin-top: 2px;
         font-variant-numeric: tabular-nums;
       }
       .sun-daylength strong { color: var(--text); font-weight: 600; }
+      /* Botón Lunar en la esquina superior derecha de la tarjeta:
+         píldora ámbar de vidrio, blanco táctil de 44 px, que abre
+         la página Lunar (todo lo lunar vive ahí, no en el scroll
+         principal). Solo en SkyWhy; Simple no lo muestra. */
+      .lunar-open-btn {
+        flex-shrink: 0;
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 44px; padding: 0 14px;
+        border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.95rem; font-weight: 650; line-height: 1;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(8, 16, 44, 0.12);
+      }
+      .lunar-open-btn svg { display: block; flex-shrink: 0; }
+      .lunar-open-btn:active { transform: scale(0.96); }
+      @media (prefers-reduced-motion: reduce) { .lunar-open-btn:active { transform: none; } }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) .lunar-open-btn {
+          background: color-mix(in srgb, #f59e0b 24%, #ffffff);
+          color: #92400e;
+          border-color: #d97706;
+        }
+      }
+      :root[data-theme="light"] .lunar-open-btn {
+        background: color-mix(in srgb, #f59e0b 24%, #ffffff);
+        color: #92400e;
+        border-color: #d97706;
+      }
       .sun-arc { display: block; width: 100%; height: auto; margin-top: 2px; }
       .sun-arc-horizon {
         stroke: color-mix(in srgb, var(--dim) 45%, transparent); stroke-width: 1;
@@ -1851,9 +1928,9 @@
         color: var(--dim); font-size: 0.82rem; white-space: nowrap;
         font-variant-numeric: tabular-nums;
       }
-      /* Línea compacta de distancia lunar (solo modo Simple, dentro
-         de la tarjeta del sol y la luna): el dato pelado, sin la
-         sección Lunar completa. */
+      /* Línea compacta de distancia lunar dentro de la tarjeta del
+         sol y la luna (ambos modos): distancia + estado de un
+         vistazo; el detalle completo vive en la página Lunar. */
       .sun-moon-dist {
         margin-top: 10px; padding-top: 10px;
         border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
@@ -1862,12 +1939,16 @@
       }
       .sun-moon-dist strong { color: var(--text); font-weight: 650; }
 
-      /* ---------- sección Lunar (solo SkyWhy) ----------
+      /* ---------- página Lunar (solo SkyWhy, vista propia #lunar) ----------
          Distancia Tierra–Luna en vivo y posición en la órbita,
          calculadas en el navegador (Meeus, cap. 47). Héroe con la
          distancia y el diagrama orbital; el resto en tarjetas
-         compactas de dos columnas (tres en escritorio). */
-      #sec-lunar { scroll-margin-top: 16px; }
+         compactas de dos columnas (tres en escritorio). Vive fuera
+         del scroll principal: se entra por el botón Lunar de la
+         tarjeta del sol y la luna o por la barra inferior. */
+      #view-lunar .back-btn { min-height: 44px; }
+      .lunar-city-line strong { color: var(--text); font-weight: 650; }
+      .lunar-back-bottom { margin-top: 26px; }
       .lunar-hero {
         margin-top: 18px; padding: 20px;
         background: var(--surface);
@@ -2094,36 +2175,52 @@
       .simple-hero-temp { margin-top: 18px; }
       .simple-cond { margin-top: 8px; }
 
-      /* Cintas: menos padding (sobre todo abajo), cuerpo con más
-         contraste para que las negritas no salten solas, y una
-         flechita en círculo que avisa que la cinta se toca y gira
-         cuando queda flotando abierta. */
+      /* Cintas: por defecto solo el título, con el mismo * dorado
+         de las tarjetas explicativas a la derecha; tocar el * (o el
+         título) expande el texto en el lugar. Cuerpo con más
+         contraste para que las negritas no salten solas. */
       .ribbons { gap: 12px; margin-top: 14px; }
-      .ribbon { padding: 16px 18px 14px; }
+      .ribbon { padding: 12px 18px; transition: padding 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+      .ribbon.is-open { padding: 16px 18px 14px; }
       .ribbon p {
         color: color-mix(in srgb, var(--text) 76%, var(--dim));
-        margin-top: 6px;
+        margin-top: 8px;
       }
       .ribbon p strong { color: var(--text); font-weight: 650; }
-      .ribbon-chev {
-        margin-left: auto; flex-shrink: 0;
-        width: 26px; height: 26px; border-radius: 50%;
-        border: 1px solid var(--border);
-        display: inline-flex; align-items: center; justify-content: center;
-        color: var(--dim);
-        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease, border-color 200ms ease;
+      .ribbon-head { cursor: pointer; flex-wrap: wrap; }
+      .ribbon-title { flex: 1 1 180px; min-width: 0; }
+      /* Con badge («Hoy importa») el título no entra en una línea
+         junto al *: el badge baja alineado bajo el título. */
+      .ribbon .ribbon-badge { order: 4; margin-left: 35px; }
+      .ribbon-star { order: 3; }
+      .ribbon-star {
+        transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 200ms ease, color 200ms ease, border-color 200ms ease;
       }
-      .ribbon-badge + .ribbon-chev { margin-left: 8px; }
-      .ribbon.is-floating .ribbon-chev {
-        transform: rotate(180deg);
-        color: var(--accent);
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      .ribbon.is-open .ribbon-star {
+        background: var(--accent);
+        color: var(--bg);
+        border-color: var(--accent);
+        transform: rotate(45deg);
       }
-      @media (hover: hover) {
-        .ribbon:hover .ribbon-chev { color: var(--accent); }
+      .ribbon-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        visibility: hidden;
+        transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 300ms ease, visibility 0s linear 420ms;
+      }
+      .ribbon-body-inner { overflow: hidden; min-height: 0; }
+      .ribbon.is-open .ribbon-body {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        visibility: visible;
+        transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 300ms ease 60ms, visibility 0s;
       }
       @media (prefers-reduced-motion: reduce) {
-        .ribbon-chev { transition: none; }
+        .ribbon, .ribbon-star, .ribbon-body, .ribbon.is-open .ribbon-body { transition: none; }
       }
 
       /* Panel orbital: píldoras de hitos más compactas (entran más
@@ -2226,7 +2323,7 @@
 
       [hidden] { display: none !important; }
     </style>
-  </head>
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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"></head>
   <body class="mode-skywhy">
     <main>
       <div id="view-weather">
@@ -2346,16 +2443,6 @@
         <div class="daily glass" id="daily"></div>
       </section>
 
-      <!-- Lunar: distancia y órbita de la Luna, en vivo -->
-      <section aria-label="Lunar — distancia y órbita de la Luna" id="sec-lunar">
-        <h2 class="section-title">Lunar</h2>
-        <p class="section-sub">
-          La Luna ahora mismo: a qué distancia está, dónde va en su órbita y cuándo se acerca o se aleja.
-          Se calcula en tu navegador desde la hora actual y se actualiza cada minuto.
-        </p>
-        <div id="lunar-root"></div>
-      </section>
-
       <!-- Ribbons -->
       <section aria-label="Cintas para nerds">
         <h2 class="section-title">Cintas — qué está pasando en el cielo</h2>
@@ -2396,7 +2483,7 @@
           Fondo vivo generado con IA: un cielo realista por condición y momento del día — despejado con
           sol, noche estrellada, parcialmente nublado, nublado, lluvia, nieve, tormenta, niebla, amanecer
           y atardecer — elegido según el código WMO y la salida/puesta del sol de hoy. La Luna se dibuja
-          con su fase real, y la sección Lunar calcula su distancia y su posición en la órbita en tu
+          con su fase real, y la página Lunar calcula su distancia y su posición en la órbita en tu
           navegador con la serie de Jean Meeus (Astronomical Algorithms, cap. 47), sin pedirle nada a
           ningún servidor. La lluvia y la nieve caen en
           un canvas detrás del contenido. En modo SkyWhy el cielo cobra vida — las nubes se mueven con el
@@ -2415,6 +2502,7 @@
           (semieje 149,598 millones de km, excentricidad 0,0167). Próximo perihelio: 2 de enero de 2027 ·
           próximo afelio: 5 de julio de 2027.
         </p>
+        <p class="install-row" data-install-row hidden><button type="button" class="install-btn" data-install-app aria-haspopup="dialog" aria-expanded="false">Instalar SkyWhy</button></p>
         <p>SkyWhy — el clima de siempre, con el porqué incluido.</p>
       </footer>
       </div><!-- /mode-skywhy -->
@@ -2424,6 +2512,23 @@
         <div id="simple-root"></div>
       </div>
       </div><!-- /view-weather -->
+
+      <!-- ============ LUNAR (página propia, #lunar) ============
+           Todo lo lunar vive acá, fuera del scroll principal: se
+           entra por el botón Lunar de la tarjeta Amanecer y
+           atardecer o por la barra inferior, y el botón atrás del
+           teléfono vuelve al clima (hash routing, un solo archivo). -->
+      <div id="view-lunar" hidden>
+        <button type="button" class="back-btn glass" data-lunar-back aria-label="Volver al clima desde la página Lunar">← Clima</button>
+        <h1 class="view-title">Lunar</h1>
+        <p class="section-sub lunar-city-line">
+          La Luna ahora mismo para <strong id="lunar-city">Rexburg</strong>: a qué distancia está,
+          dónde va en su órbita y cuándo se acerca o se aleja.
+          Se calcula en tu navegador desde la hora actual y se actualiza cada minuto.
+        </p>
+        <div id="lunar-root"></div>
+        <button type="button" class="back-btn glass lunar-back-bottom" data-lunar-back aria-label="Volver al clima desde el final de la página Lunar">← Volver al clima</button>
+      </div><!-- /view-lunar -->
 
       <!-- ============ SISTEMA SOLAR ============ -->
       <div id="view-solar" hidden>
@@ -2762,7 +2867,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18"/><polyline points="4,15 9,9 13,12 20,5"/><polyline points="15,5 20,5 20,10"/></svg>
         Pronóstico
       </button>
-      <button type="button" data-jump="lunar" aria-label="Ir a la sección Lunar">
+      <button type="button" data-jump="lunar" aria-label="Abrir la página Lunar">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a6.8 6.8 0 0 0 9.2 9.2Z" fill="currentColor"/></svg>
         Lunar
       </button>
@@ -3817,8 +3922,19 @@
           '<line x1="12" y1="6.5" x2="12" y2="9"/><line x1="6" y1="9.5" x2="7.4" y2="11"/>' +
           '<line x1="18" y1="9.5" x2="16.6" y2="11"/></g>' +
           '<line x1="3" y1="20.5" x2="21" y2="20.5" stroke="var(--dim)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+        /* En SkyWhy, la esquina superior derecha lleva el botón
+           Lunar (píldora ámbar) que abre la página Lunar; la
+           duración del día baja a texto chico bajo el título para
+           no perderla. En Simple no hay botón: solo el clima. */
+        var lunarBtn = isSimple ? "" :
+          '<button type="button" class="lunar-open-btn" data-open-lunar aria-label="Ver todo lo lunar">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a6.8 6.8 0 0 0 9.2 9.2Z" fill="currentColor"/></svg>' +
+          "Lunar" +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9,5 16,12 9,19"/></svg>' +
+          "</button>";
         return '<div class="metric touch-card glass sun-card">' +
-          '<div class="sun-head"><p class="metric-label">Amanecer y atardecer</p>' + dayLength + "</div>" +
+          '<div class="sun-head"><div class="sun-head-text"><p class="metric-label">Amanecer y atardecer</p>' +
+          dayLength + "</div>" + lunarBtn + "</div>" +
           svg +
           '<div class="sun-times">' +
           '<div class="sun-time"><p class="sun-time-label">' + sunriseIcon + "Amanecer</p>" +
@@ -3829,9 +3945,10 @@
           '<div class="sun-moon-text"><p class="sun-moon-name">' + moonNow.name + "</p>" +
           '<p class="sun-moon-sub">' + moonNow.illuminationPct + "% iluminada</p></div>" +
           '<p class="sun-moon-age">edad ' + moonNow.ageDays.toFixed(1).replace(".", ",") + " días</p></div>" +
-          /* En Simple va solo la línea compacta de distancia; en
-             SkyWhy el detalle vive en la sección Lunar. */
-          (isSimple ? lunarCompactHTML() : "") +
+          /* Línea compacta de distancia + estado en ambos modos:
+             en SkyWhy le da contexto al botón Lunar y el detalle
+             completo vive en la página Lunar. */
+          lunarCompactHTML() +
           "</div>";
       }
 
@@ -4309,6 +4426,10 @@
       function renderLunar() {
         var root = document.getElementById("lunar-root");
         if (!root) return;
+        /* La ciudad del encabezado sigue a la elegida en el clima
+           (y con ella, salida/culminación/puesta de abajo). */
+        var cityEl = document.getElementById("lunar-city");
+        if (cityEl) cityEl.textContent = PLACE.name;
         var nowMs = Date.now();
         var snap = lunarSnapshot(nowMs);
         var tz = lunarTz();
@@ -4420,22 +4541,25 @@
         html += "</div>";
         root.innerHTML = html;
       }
-      /* Línea compacta para el modo Simple (tarjeta del sol y la
-         luna): distancia + estado, nada más. */
+      /* Línea compacta para la tarjeta del sol y la luna (ambos
+         modos): distancia + estado, nada más. */
+      function lunarStatusLower(status) {
+        return status.charAt(0).toLowerCase() + status.slice(1);
+      }
       function lunarCompactHTML() {
         var snap = lunarSnapshot(Date.now());
         return '<p class="sun-moon-dist" data-lunar-compact>Distancia a la Luna ahora: <strong>' +
-          fmtKm10(snap.eph.distKm) + "</strong> · " + snap.status + "</p>";
+          fmtKm10(snap.eph.distKm) + "</strong> · " + lunarStatusLower(snap.status) + "</p>";
       }
       function updateLunarLive() {
         renderLunar();
         var els = document.querySelectorAll("[data-lunar-compact]");
         if (els.length) {
           var snap = lunarSnapshot(Date.now());
-          var text = "Distancia a la Luna ahora: " + fmtKm10(snap.eph.distKm) + " · " + snap.status;
+          var text = "Distancia a la Luna ahora: " + fmtKm10(snap.eph.distKm) + " · " + lunarStatusLower(snap.status);
           for (var i = 0; i < els.length; i++) {
             els[i].innerHTML = "Distancia a la Luna ahora: <strong>" + fmtKm10(snap.eph.distKm) +
-              "</strong> · " + snap.status;
+              "</strong> · " + lunarStatusLower(snap.status);
             els[i].setAttribute("aria-label", text);
           }
         }
@@ -4537,8 +4661,12 @@
           '<div class="hourly-strip" role="list" aria-label="Pronóstico por hora">' + hourlyStripHTML("simple") + "</div></section>";
         html += '<section aria-label="Pronóstico de 7 días"><h2 class="section-title">Pronóstico de 7 días</h2>' +
           '<div class="daily glass">' + dailyListHTML() + "</div></section>";
-        html += '<footer><p>Datos del clima: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). No usés esta página para decisiones de seguridad: consultá <a href="https://www.weather.gov" target="_blank" rel="noopener">weather.gov</a> para pronósticos y alertas oficiales.</p></footer>';
+        html += '<footer><p>Datos del clima: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). No usés esta página para decisiones de seguridad: consultá <a href="https://www.weather.gov" target="_blank" rel="noopener">weather.gov</a> para pronósticos y alertas oficiales.</p>' +
+          '<p class="install-row" data-install-row hidden><button type="button" class="install-btn" data-install-app aria-haspopup="dialog" aria-expanded="false">Instalar SkyWhy</button></p></footer>';
         root.innerHTML = html;
+        /* El footer de Simple se regenera en cada render: la fila de
+           instalación vuelve a su estado según el navegador. */
+        updateInstallVisibility();
       }
 
       /* ---------- ribbons (lógica del prototipo principal) ----------
@@ -4657,59 +4785,63 @@
         return ribbons;
       }
       function renderRibbons() {
-        document.getElementById("ribbons").innerHTML = buildRibbons().map(function (r) {
-          var head = '<h3><span aria-hidden="true">' + r.icon + "</span> <span>" + r.title + "</span>" +
+        /* Cada cinta nace colapsada: solo ícono, título y el *
+           dorado (el mismo de las tarjetas). Tocar el * o el título
+           expande el texto en el lugar; cada cinta se abre y se
+           cierra por su cuenta. Al re-renderizar (ciudad nueva,
+           unidades) vuelven todas colapsadas. La cinta de black ice
+           suma adentro su botón que abre la hoja explicativa. */
+        document.getElementById("ribbons").innerHTML = buildRibbons().map(function (r, idx) {
+          var bodyId = "ribbon-body-" + idx;
+          return '<article class="ribbon touch-card glass' + (r.highlight ? " ribbon-highlight" : "") + '">' +
+            '<h3 class="ribbon-head" data-ribbon-head><span aria-hidden="true">' + r.icon + "</span> " +
+            '<span class="ribbon-title">' + r.title + "</span>" +
             (r.badge ? '<span class="ribbon-badge">' + r.badge + "</span>" : "") +
-            '<span class="ribbon-chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5,9 12,16 19,9"/></svg></span></h3><p>' + r.text + "</p>";
-          if (r.explain) {
-            return '<button type="button" class="ribbon touch-card glass' + (r.highlight ? " ribbon-highlight" : "") +
-              '" data-ribbon-explain="' + r.explain + '" aria-label="Explicación: ' + r.title + '">' + head +
-              '<span class="ribbon-cta">Tocá para ver el porqué * →</span></button>';
-          }
-          return '<article class="ribbon touch-card glass">' + head + "</article>";
+            '<button type="button" class="star-btn ribbon-star" data-ribbon-toggle aria-expanded="false" aria-controls="' + bodyId +
+              '" aria-label="Expandir: ' + escHtml(r.title) + '">*</button></h3>' +
+            '<div class="ribbon-body" id="' + bodyId + '" aria-hidden="true"><div class="ribbon-body-inner"><p>' + r.text + "</p>" +
+            (r.explain
+              ? '<button type="button" class="ribbon-cta" data-ribbon-explain="' + r.explain +
+                '" aria-haspopup="dialog" aria-expanded="false">Tocá para ver el porqué * →</button>'
+              : "") +
+            "</div></div></article>";
         }).join("");
-        var btns = document.querySelectorAll("[data-ribbon-explain]");
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].addEventListener("click", function () { openExplainer(this.getAttribute("data-ribbon-explain")); });
-        }
-        /* Flotación de la cinta abierta (solo visual): tocar una
-           cinta la levanta y queda levitando; tocarla de nuevo o
-           abrir otra la devuelve a su lugar. Solo flota una por vez.
-           La cinta con explicación flota mientras su hoja está
-           abierta y baja al cerrarla (ver closeExplainer). El
-           balanceo lo apaga prefers-reduced-motion en el CSS. */
         var cards = document.querySelectorAll("#ribbons .ribbon");
+        /* Flotación (solo visual): la última cinta expandida levita;
+           solo flota una por vez, aunque varias queden abiertas. */
         function setFloating(card, on) {
           card.classList.toggle("is-floating", on);
-          if (card.getAttribute("role") === "button") {
-            card.setAttribute("aria-pressed", on ? "true" : "false");
-          }
         }
-        function toggleFloating(card) {
-          var wasFloating = card.classList.contains("is-floating");
-          for (var j = 0; j < cards.length; j++) setFloating(cards[j], false);
-          if (!wasFloating) setFloating(card, true);
+        function toggleRibbon(card) {
+          var open = card.classList.toggle("is-open");
+          var btn = card.querySelector("[data-ribbon-toggle]");
+          var body = card.querySelector(".ribbon-body");
+          var title = card.querySelector(".ribbon-title").textContent;
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          btn.setAttribute("aria-label", (open ? "Contraer: " : "Expandir: ") + title);
+          body.setAttribute("aria-hidden", open ? "false" : "true");
+          if ("inert" in body) body.inert = !open;
+          if (open) {
+            for (var j = 0; j < cards.length; j++) setFloating(cards[j], cards[j] === card);
+          } else {
+            setFloating(card, false);
+          }
         }
         for (var k = 0; k < cards.length; k++) {
           (function (card) {
-            if (!card.hasAttribute("data-ribbon-explain")) {
-              card.setAttribute("role", "button");
-              card.setAttribute("tabindex", "0");
-              card.setAttribute("aria-pressed", "false");
-              card.addEventListener("keydown", function (ev) {
-                if (ev.key === "Enter" || ev.key === " ") {
-                  ev.preventDefault();
-                  toggleFloating(card);
-                }
+            var body = card.querySelector(".ribbon-body");
+            if ("inert" in body) body.inert = true;
+            card.querySelector("[data-ribbon-head]").addEventListener("click", function () {
+              toggleRibbon(card);
+            });
+            var cta = card.querySelector("[data-ribbon-explain]");
+            if (cta) {
+              cta.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                openExplainer(cta.getAttribute("data-ribbon-explain"), cta);
+                for (var j = 0; j < cards.length; j++) setFloating(cards[j], cards[j] === card);
               });
             }
-            card.addEventListener("click", function () {
-              if (card.hasAttribute("data-ribbon-explain")) {
-                for (var j = 0; j < cards.length; j++) setFloating(cards[j], cards[j] === card);
-              } else {
-                toggleFloating(card);
-              }
-            });
           })(cards[k]);
         }
       }
@@ -4796,6 +4928,93 @@
         if (e.key === "Escape" && !document.getElementById("sheet").hidden) closeExplainer();
       });
 
+      /* ---------- instalar SkyWhy (PWA liviana, sin service worker) ----------
+         Entrada discreta en el footer, sin banner: en Chromium
+         (Android/desktop) aparece solo cuando el navegador ofrece
+         instalar vía beforeinstallprompt; en Safari de iOS, que no
+         tiene ese evento, aparece si todavía no corre como app y
+         abre la hojita con los pasos manuales. Ya instalada
+         (standalone) o sin soporte, no se muestra. Si el manifest
+         no está (vista previa), no pasa nada: acá no se lo busca. */
+      var deferredInstallPrompt = null;
+      var installDone = false;
+      function isStandaloneApp() {
+        try {
+          if (window.navigator && window.navigator.standalone === true) return true;
+          return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+        } catch (err) { return false; }
+      }
+      function isIosSafari() {
+        var ua = (window.navigator && window.navigator.userAgent) || "";
+        var ios = /iPhone|iPad|iPod/.test(ua) ||
+          (window.navigator && window.navigator.platform === "MacIntel" &&
+           window.navigator.maxTouchPoints > 1);
+        var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\//.test(ua);
+        return ios && safari;
+      }
+      function updateInstallVisibility() {
+        var show = !installDone && !isStandaloneApp() &&
+          (!!deferredInstallPrompt || isIosSafari());
+        var rows = document.querySelectorAll("[data-install-row]");
+        for (var i = 0; i < rows.length; i++) rows[i].hidden = !show;
+      }
+      function openInstallSheet(sourceBtn) {
+        if (sheetCloseTimer) { clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
+        document.getElementById("sheet").classList.remove("is-closing");
+        document.getElementById("sheet-backdrop").classList.remove("is-closing");
+        lastFocus = sourceBtn || document.activeElement;
+        if (sourceBtn) sourceBtn.setAttribute("aria-expanded", "true");
+        document.getElementById("sheet-title").textContent = "Instalar SkyWhy";
+        document.getElementById("sheet-body").innerHTML =
+          "<p>En el iPhone o iPad, Safari no muestra un botón de instalación: se agrega a mano desde Compartir, en tres toques.</p>" +
+          '<ol class="install-steps">' +
+          "<li>Tocá <strong>Compartir</strong> en la barra de Safari.</li>" +
+          "<li>Elegí <strong>Agregar a inicio</strong>.</li>" +
+          "<li>Tocá <strong>Agregar</strong> y listo.</li>" +
+          "</ol>";
+        document.getElementById("sheet-today").innerHTML =
+          "<strong>Queda como app:</strong> con su ícono en la pantalla de inicio y a pantalla completa, sin la barra del navegador.";
+        document.getElementById("sheet-backdrop").hidden = false;
+        document.getElementById("sheet").hidden = false;
+        document.getElementById("sheet-scroll").scrollTop = 0;
+        if (window.requestAnimationFrame) window.requestAnimationFrame(updateSheetFade);
+        else updateSheetFade();
+        document.getElementById("sheet-close").focus();
+      }
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallVisibility();
+      });
+      window.addEventListener("appinstalled", function () {
+        installDone = true;
+        deferredInstallPrompt = null;
+        updateInstallVisibility();
+      });
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-install-app]") : null;
+        if (!btn) return;
+        if (deferredInstallPrompt) {
+          var promptEvent = deferredInstallPrompt;
+          deferredInstallPrompt = null;
+          try {
+            promptEvent.prompt();
+            if (promptEvent.userChoice && promptEvent.userChoice.then) {
+              promptEvent.userChoice.then(function (choice) {
+                if (choice && choice.outcome === "accepted") installDone = true;
+                updateInstallVisibility();
+              }, function () { updateInstallVisibility(); });
+            }
+          } catch (err) { /* sin prompt disponible: la fila se oculta */ }
+          updateInstallVisibility();
+        } else if (isIosSafari() && !isStandaloneApp()) {
+          openInstallSheet(btn);
+        } else {
+          updateInstallVisibility();
+        }
+      });
+      updateInstallVisibility();
+
       /* ---------- unit / theme toggles (ambos modos, delegados) ---------- */
       function syncToggleStates() {
         var theme = document.documentElement.getAttribute("data-theme") || "light";
@@ -4831,6 +5050,12 @@
          El fondo se reconstruye: la vida ambiental y la niebla son
          solo de SkyWhy; Simple conserva la escena quieta. */
       function setMode(m) {
+        /* Simple no tiene página Lunar: si justo está abierta, se
+           vuelve al clima antes de cambiar de modo. */
+        if (m === "simple" && typeof currentView !== "undefined" && currentView === "lunar") {
+          leaveLunarHash();
+          showView("weather", weatherScrollY);
+        }
         MODE = m;
         document.body.classList.toggle("mode-skywhy", m === "skywhy");
         document.getElementById("mode-simple-btn").setAttribute("aria-pressed", m === "simple" ? "true" : "false");
@@ -5839,24 +6064,27 @@
       };
 
       /* ---------- navegación entre vistas ---------- */
-      var VIEW_IDS = { weather: "view-weather", solar: "view-solar", planet: "view-planet", distances: "view-distances" };
+      var VIEW_IDS = { weather: "view-weather", lunar: "view-lunar", solar: "view-solar", planet: "view-planet", distances: "view-distances" };
       var currentView = "weather";
+      /* Scroll del clima guardado al entrar a Lunar, para volver
+         al mismo punto con el botón atrás o el «← Clima». */
+      var weatherScrollY = 0;
       var solarSessionStart = null;
       var openPlanetName = null;
       var SOL_TOTAL_KMS = 247;
       var SOL_CIRCULAR_KMS = 236;
 
-      function showView(name) {
+      function showView(name, scrollY) {
         currentView = name;
         for (var key in VIEW_IDS) {
           document.getElementById(VIEW_IDS[key]).hidden = key !== name;
         }
         /* The Sistema Solar views sit under a photo starfield; the
-           weather view restores the snapshot's living sky. */
-        if (name === "weather") setSkyPhoto(WX.photo);
+           weather and Lunar views keep the snapshot's living sky. */
+        if (name === "weather" || name === "lunar") setSkyPhoto(WX.photo);
         else setSkyPhoto(SKY_PHOTOS.night);
-        window.scrollTo(0, 0);
-        updateSectionNav(name === "weather" ? "clima" : "solar");
+        window.scrollTo(0, scrollY || 0);
+        updateSectionNav(name === "weather" ? "clima" : name === "lunar" ? "lunar" : "solar");
         if (name === "solar") {
           if (solarSessionStart === null) solarSessionStart = Date.now();
           renderSolar();
@@ -5868,6 +6096,48 @@
         var pc = e.target.closest ? e.target.closest("[data-planet]") : null;
         if (pc) openPlanet(pc.getAttribute("data-planet"));
       });
+
+      /* ---------- página Lunar: hash routing (#lunar) ----------
+         Un solo archivo, sin rutas de servidor: entrar a Lunar
+         empuja #lunar al historial, así el botón atrás del
+         teléfono/navegador vuelve al clima en el mismo punto de
+         scroll, y abrir directo con #lunar cae en la página Lunar. */
+      function openLunar(pushHash) {
+        if (currentView === "lunar") return;
+        if (currentView === "weather") weatherScrollY = window.scrollY || 0;
+        if (typeof MODE !== "undefined" && MODE !== "skywhy" && typeof setMode === "function") setMode("skywhy");
+        renderLunar();
+        showView("lunar");
+        if (pushHash !== false && window.location.hash !== "#lunar") {
+          try { window.history.pushState({ view: "lunar" }, "", "#lunar"); }
+          catch (err) { window.location.hash = "lunar"; }
+        }
+      }
+      /* Saca el #lunar de la URL sin disparar hashchange (para
+         salir hacia otra sección/vista con la barra inferior). */
+      function leaveLunarHash() {
+        if (window.location.hash !== "#lunar") return;
+        try {
+          window.history.pushState(null, "",
+            window.location.pathname + window.location.search);
+        } catch (err) { /* queda el hash; el handler de abajo lo resuelve */ }
+      }
+      function closeLunar() {
+        if (currentView !== "lunar") return;
+        leaveLunarHash();
+        showView("weather", weatherScrollY);
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        if (e.target.closest("[data-open-lunar]")) { openLunar(); return; }
+        if (e.target.closest("[data-lunar-back]")) closeLunar();
+      });
+      window.addEventListener("hashchange", function () {
+        if (window.location.hash === "#lunar") openLunar(false);
+        else if (currentView === "lunar") showView("weather", weatherScrollY);
+      });
+      /* Deep link: abrir directo con #lunar muestra la página Lunar. */
+      if (window.location.hash === "#lunar") openLunar(false);
 
       /* ---------- navegación de secciones en el celular ----------
          Barra fija abajo (CSS: solo ≤720 px y modo SkyWhy) con
@@ -5885,8 +6155,9 @@
         var jump = e.target.closest ? e.target.closest("[data-jump]") : null;
         if (!jump) return;
         var target = jump.getAttribute("data-jump");
-        if (target === "solar") { showView("solar"); return; }
-        if (currentView !== "weather") showView("weather");
+        if (target === "lunar") { openLunar(); return; }
+        if (target === "solar") { leaveLunarHash(); showView("solar"); return; }
+        if (currentView !== "weather") { leaveLunarHash(); showView("weather"); }
         if (typeof MODE !== "undefined" && MODE !== "skywhy" && typeof setMode === "function") setMode("skywhy");
         updateSectionNav(target);
         var behavior = prefersReducedMotion() ? "auto" : "smooth";
@@ -5900,8 +6171,7 @@
           return;
         }
         var el = document.getElementById(
-          target === "pronostico" ? "sec-pronostico" :
-          target === "lunar" ? "sec-lunar" : "sec-orbital");
+          target === "pronostico" ? "sec-pronostico" : "sec-orbital");
         if (!el) return;
         window.requestAnimationFrame(function () {
           el.scrollIntoView({ behavior: behavior, block: "start" });
@@ -5914,11 +6184,10 @@
             if (!entry.isIntersecting) return;
             if (entry.target.id === "sec-clima") updateSectionNav("clima");
             else if (entry.target.id === "sec-pronostico") updateSectionNav("pronostico");
-            else if (entry.target.id === "sec-lunar") updateSectionNav("lunar");
             else if (entry.target.id === "sec-orbital") updateSectionNav("orbital");
           });
         }, { rootMargin: "-30% 0px -55% 0px" });
-        ["sec-clima", "sec-pronostico", "sec-lunar", "sec-orbital"].forEach(function (id) {
+        ["sec-clima", "sec-pronostico", "sec-orbital"].forEach(function (id) {
           var el = document.getElementById(id);
           if (el) sectionObserver.observe(el);
         });
